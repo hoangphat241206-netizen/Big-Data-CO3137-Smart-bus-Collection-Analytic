@@ -1,0 +1,339 @@
+﻿RouteId,RouteVarId,RouteVarName,RouteVarShortName,RouteNo,StartStop,EndStop,Distance,Outbound,RunningTime
+1,1,Lượt đi: Điểm đầu cuối Nguyễn Siêu - Bến xe buýt Chợ Lớn,Bến xe buýt Chợ Lớn,01,Điểm đầu cuối Nguyễn Siêu,Bến xe buýt Chợ Lớn,8561.0,True,40
+1,2,Lượt về: Bến xe buýt Chợ Lớn - Điểm đầu cuối Nguyễn Siêu,Ga Ba Son,01,Bến xe buýt Chợ Lớn,Điểm đầu cuối Nguyễn Siêu,10753.0,False,40
+3,5,Lượt đi: Bến Thành - Thạnh Lộc,Thạnh Xuân,03,Bến xe buýt Sài Gòn,Thạnh Xuân,21506.0,True,65
+3,6,Lượt về: Thạnh Lộc - Bến Thành,Bến Thành,03,Thạnh Xuân,Bến xe buýt Sài Gòn,21761.000000000007,False,65
+4,7,Lượt đi: Bến xe buýt Sài Gòn - Bến xe An Sương,Bến xe An Sương,04,Bến xe buýt Sài Gòn,Bến xe An Sương,17081.000000000004,True,70
+4,8,Lượt về: Bến xe An Sương - Bến xe buýt Sài Gòn,Bến Thành,04,Bến xe An Sương,Bến xe buýt Sài Gòn,15817.0,False,70
+5,2,Lượt đi: Bến xe buýt Chợ Lớn - Bến xe Biên Hòa,Bến xe Biên Hòa,05,Bến xe buýt Chợ Lớn,Bến xe Biên Hòa,34970.000000000015,True,100
+5,3,Lượt về: Bến xe Biên Hòa - Bến xe buýt Chợ Lớn,Bến xe buýt Chợ Lớn,05,Bến xe Biên Hòa,Bến xe buýt Chợ Lớn,34207.0,False,100
+6,1,Lượt đi: Bến xe buýt Chợ Lớn - Đại học Nông Lâm,Đại học Nông Lâm,06,Bến xe buýt Chợ Lớn,BẾN XE BUÝT ĐẠI HỌC NÔNG LÂM,27225.0,True,80
+6,2,Lượt về: Đại học Nông Lâm - Bến xe buýt Chợ Lớn,Bến xe buýt Chợ Lớn,06,BẾN XE BUÝT ĐẠI HỌC NÔNG LÂM,Bến xe buýt Chợ Lớn,27065.0,False,80
+7,13,Lượt đi: Bến xe buýt Chợ Lớn - Bãi hậu cần số 1,Gò Vấp,07,Bến xe buýt Chợ Lớn,Bãi hậu cần số 1,16114.0,True,65
+7,14,Lượt về: Bãi hậu cần số 1 - Bến xe buýt Chợ Lớn,Bến xe buýt Chợ Lớn,07,Bãi hậu cần số 1,Bến xe buýt Chợ Lớn,15674.999999999996,False,65
+8,1,Lượt đi: Bến xe buýt Quận 8 - Bến xe buýt ĐH Quốc gia TPHCM (mới),Đại học Quốc gia,08,Bến xe buýt Quận 8,Bến xe buýt Khu A - Đại học Quốc gia TP.HCM,35767.99999999998,True,130
+8,2,Lượt về: Bến xe buýt ĐH Quốc gia TPHCM (mới) - Bến xe buýt Quận 8,Bến xe buýt Quận 8,08,Bến xe buýt Khu A - Đại học Quốc gia TP.HCM,Bến xe buýt Quận 8,34861.99999999997,False,130
+438,1,Lượt về: Bến xe buýt Khu B - Đại học Quốc gia TP.HCM - Bến xe buýt Quận 8,Đại học Quốc gia (TC),08_TC,Bến xe buýt Khu B - Đại học Quốc gia TP.HCM,Bến xe buýt Quận 8,44398.999999999985,True,130
+9,1,Lượt đi: Bến xe Chợ Lớn (Bến A) - Hưng Long,Hưng Long,09,Bến xe buýt Chợ Lớn,Hưng Long,25595.0,True,70
+9,2,Lượt về: Hưng Long - Bến xe Chợ Lớn (Bến A),Bến xe buýt Chợ Lớn,09,Hưng Long,Bến xe buýt Chợ Lớn,25704.000000000004,False,70
+10,1,Lượt đi: Bến xe buýt ĐH Quốc gia TPHCM (mới) - Bến xe Miền Tây,Bến xe Miền Tây,10,Bến xe buýt Khu A - Đại học Quốc gia TP.HCM,Bến xe Miền Tây,34346.0,True,90
+10,2,Lượt về: Bến xe Miền Tây - Bến xe buýt ĐH Quốc gia TPHCM (mới),Đại học Quốc Gia,10,Bến xe Miền Tây,Bến xe buýt Khu A - Đại học Quốc gia TP.HCM,34928.0,False,90
+11,1,Lượt đi: Bến xe Củ Chi - Điểm đầu cuối cầu Tân Thái,Cầu Tân Thái,100,Bến xe Củ Chi,Điểm đầu cuối cầu Tân Thái (điều chỉnh),16161.999999999998,True,35
+11,2,Lượt về: Điểm đầu cuối cầu Tân Thái - Bến xe Củ Chi,Bến xe Củ Chi,100,Điểm đầu cuối cầu Tân Thái (điều chỉnh),Bến xe Củ Chi,17043.000000000004,False,35
+12,1,Lượt đi: Bến xe buýt Chợ Lớn (Bến B) - Chợ Tân Nhựt,Chợ Tân Nhựt,101,Bến xe buýt Chợ Lớn - B,Tân Nhựt,20706.0,True,55
+12,2,Lượt về: Chợ Tân Nhựt - Bến xe buýt Chợ Lớn (Bến B),Bến xe buýt Chợ Lớn,101,Tân Nhựt,Bến xe buýt Chợ Lớn - B,20855.000000000007,False,55
+13,25,Lượt đi: Bến xe buýt Sài Gòn - Bến xe Miền Tây,Bến xe Miền Tây,102,Bến xe buýt Sài Gòn,Bến xe Miền Tây,33002.99999999999,True,80
+13,26,Lượt về: Bến xe Miền Tây -  Bến xe buýt Sài Gòn,Bến xe buýt Sài Gòn,102,Bến xe Miền Tây,Bến xe buýt Sài Gòn,33435.0,False,80
+14,1,Lượt đi: Bến xe buýt Chợ Lớn (Bến A) - Bến xe Ngã tư Ga,Bến xe Ngã tư Ga,103,Bến xe buýt Chợ Lớn - A,Bến xe Ngã tư Ga,26660.00000000001,True,85
+14,2,Lượt về: Bến xe Ngã tư Ga - Bến xe buýt Chợ Lớn (Bến A),Bến xe buýt Chợ Lớn,103,Bến xe Ngã tư Ga,Bến xe buýt Chợ Lớn - A,24226.999999999996,False,85
+15,1,Lượt đi: Bến xe An Sương - Bến xe Văn Thánh,Bến xe buýt Văn Thánh,104,Bến xe An Sương,Bến xe Văn Thánh,17404.0,True,45
+15,2,Lượt về: Bến xe Văn Thánh - Bến xe An Sương,Bến xe An Sương,104,Bến xe Văn Thánh,Bến xe An Sương,16351.000000000002,False,45
+16,31,Lượt đi: Bến xe Củ Chi - Bố Heo,Bố Heo,107,Bến xe Củ Chi,Bố Heo,16248.000000000002,True,30
+16,32,Lượt về: Bố Heo - Bến xe Củ Chi,Bến xe Củ Chi,107,Bố Heo,Bến xe Củ Chi,17127.0,False,30
+199,1,Lượt đi: Bến xe buýt Sài Gòn - Sân bay Tân Sơn Nhất (Nhà ga T3),Sân bay Tân Sơn Nhất,109,Bến xe buýt Sài Gòn,Nhà ga T3,9513.000000000004,True,45
+199,2,Lượt về: Sân bay Tân Sơn Nhất (Nhà ga T3) - Bến xe buýt Sài Gòn,Bến xe buýt Sài Gòn,109,Nhà ga T3,Bến xe buýt Sài Gòn,10834.999999999996,False,45
+18,1,Lượt đi: Bến xe buýt Cầu Kênh Lộ - Bến Đò Ấp 3,Phước Lộc,110,Cầu Kênh Lộ,Bến Đò Ấp 3,27732.0,True,65
+18,2,Lượt về: Bến Đò Ấp 3 - Bến xe buýt Cầu Kênh Lộ,Hiệp Phước,110,Bến Đò Ấp 3,Cầu Kênh Lộ,27394.00000000002,False,65
+20,39,Lượt đi: Bến xe An Sương - Bến xe buýt Tân Quy,Tân Quy,122,Bến xe An Sương,Bến xe buýt Tân Quy,20707.0,True,50
+20,40,Lượt về: Bến xe buýt Tân Quy - Bến xe An Sương,Bến xe An Sương,122,Bến xe buýt Tân Quy,Bến xe An Sương,18396.999999999993,False,50
+23,45,Lượt đi: Bến xe Củ Chi - Bình Mỹ,Bình Mỹ,126,Bến xe Củ Chi,Bến xe Bình Mỹ,20311.999999999996,True,40
+23,46,Lượt về: Bình Mỹ - Bến xe Củ Chi,Bến xe Củ Chi,126,Bến xe Bình Mỹ,Bến xe Củ Chi,19567.000000000015,False,40
+178,1,Lượt đi: An Thới Đông - Bà Xán,Ngã ba Bà Xán,127,Ủy ban nhân dân xã An Thới Đông,Ngã ba Bà Xán,18118.0,True,40
+178,2,Lượt về: Bà Xán - An Thới Đông,An Thới Đông,127,Ngã ba Bà Xán,Ủy ban nhân dân xã An Thới Đông,18144.99999999999,False,40
+179,1,Lượt đi: Tân Điền - An Nghĩa,An Nghĩa,128,Tân Điền,An Nghĩa,24412.0,True,50
+179,2,Lượt về: An Nghĩa - Tân Điền,Tân Điền,128,An Nghĩa,Tân Điền,24365.0,False,50
+24,47,Lượt đi: Bến xe buýt Sài Gòn - Bến xe Củ Chi,Bến xe Củ Chi,13,Bến xe buýt Sài Gòn,Bến xe Củ Chi,37357.99999999997,True,80
+24,48,Lượt về: Bến xe Củ Chi - Bến xe buýt Sài Gòn,Bến xe buýt Sài Gòn,13,Bến xe Củ Chi,Bến xe buýt Sài Gòn,38194.99999999999,False,80
+25,1,Lượt đi: Bến xe Miền Tây - Khu Tái Định Cư Phú Mỹ,Khu Tái Định Cư Phú Mỹ,139,Bến xe Miền Tây,Khu dân cư Kỷ Nguyên,22407.000000000004,True,70
+25,2,Lượt về: Khu Tái Định Cư Phú Mỹ - Bến xe Miền Tây,Bến xe Miền Tây,139,Khu dân cư Kỷ Nguyên,Bến xe Miền Tây,23883.0,False,70
+26,1,Lượt đi: Bến xe Miền Đông - Bến xe Miền Tây,Bến xe Miền Tây,14,Bến xe Miền Đông,Bến xe Miền Tây,17189.000000000004,True,60
+26,2,Lượt về: Bến xe Miền Tây - Bến xe Miền Đông,Bến xe Miền Đông,14,Bến xe Miền Tây,Bến xe Miền Đông,16556.0,False,60
+27,1,Lượt đi: Bến xe buýt Sài Gòn - Trường Đại học Văn Hiến,Khu dân cư Phú Lợi,140,Bến xe buýt Sài Gòn,Trường Đại học Văn Hiến (huyện Bình Chánh),20233.0,True,70
+27,2,Lượt về: Trường Đại học Văn Hiến - Bến xe buýt Sài Gòn,Bến xe buýt Sài Gòn,140,Trường Đại học Văn Hiến (huyện Bình Chánh),Bến xe buýt Sài Gòn,24259.999999999996,False,70
+28,55,Lượt đi: Khu du lịch The BCR - Khu chế xuất Linh Trung,Khu chế xuất Linh Trung II,141,Khu du lịch BCR,Khu chế xuất Linh Trung 2,21810.000000000015,True,65
+28,56,Lượt về: Khu chế xuất Linh Trung - Khu du lịch The BCR,Khu du lịch BCR,141,Khu chế xuất Linh Trung 2,Khu du lịch BCR,21692.0,False,65
+30,59,Lượt đi: Bến xe buýt Chợ Lớn (Bến B) - Bến xe buýt Hiệp Thành,Chợ Hiệp Thành,145,Bến xe buýt Chợ Lớn - B,Bến xe buýt Hiệp Thành,23301.0,True,70
+30,60,Lượt về: Bến xe buýt Hiệp Thành - Bến xe buýt Chợ Lớn (Bến B),Bến xe buýt Chợ Lớn,145,Bến xe buýt Hiệp Thành,Bến xe buýt Chợ Lớn - B,23465.0,False,70
+31,63,Lượt đi: Bến xe Miền Đông - Bến xe buýt Hiệp Thành,Chợ Hiệp Thành,146,Bến xe Miền Đông,Bến xe buýt Hiệp Thành,19648.000000000007,True,65
+31,64,Lượt về: Bến xe buýt Hiệp Thành - Bến xe Miền Đông,Bến xe Miền Đông,146,Bến xe buýt Hiệp Thành,Bến xe Miền Đông,20318.999999999996,False,65
+32,1,Lượt đi: Bến xe Miền Tây - Bến hậu cần số 1,Gò Vấp,148,Bến xe Miền Tây,Bãi hậu cần số 1,15961.0,True,65
+32,2,Lượt về: Bãi hậu cần số 1 - Bến xe Miền Tây,Bến xe Miền Tây,148,Bãi hậu cần số 1,Bến xe Miền Tây,17999.999999999993,False,65
+34,67,Lượt đi: Chợ Phú Định - Bến xe buýt Đầm Sen,Đầm Sen,15,Chợ Phú Định,Bến xe buýt Đầm Sen,17263.000000000007,True,50
+34,68,Lượt về: Bến xe buýt Đầm Sen - Bến Phú Định,Chợ Phú Định,15,Bến xe buýt Đầm Sen,Chợ Phú Định,17977.999999999996,False,50
+35,1,Lượt đi: Bến xe buýt Chợ Lớn - Bến xe Miền Đông mới,Bến xe Miền Đông mới,150,Bến xe buýt Chợ Lớn,Bến xe Miền Đông mới,27355.000000000015,True,80
+35,2,Lượt về: Bến xe Miền Đông mới - Bến xe buýt Chợ Lớn,Bến xe buýt Chợ Lớn,150,Bến xe Miền Đông mới,Bến xe buýt Chợ Lớn,28006.000000000004,False,80
+36,1,Lượt đi: Bến xe Miền Tây - Bến xe An Sương,Bến xe An Sương,151,Bến xe Miền Tây,Bến xe An Sương,18005.0,True,50
+36,2,Lượt về: Bến xe An Sương - Bến xe Miền Tây,Bến xe Miền Tây,151,Bến xe An Sương,Bến xe Miền Tây,16877.0,False,50
+37,73,Lượt đi: Khu dân cư Trung Sơn - Sân bay Tân Sơn Nhất,Sân bay Tân Sơn Nhất,152,Khu dân cư Trung Sơn,Sân bay Tân Sơn Nhất,14365.0,True,55
+37,74,Lượt về: Sân bay Tân Sơn Nhất - Khu dân cư Trung Sơn,Khu dân cư Trung Sơn,152,Sân bay Tân Sơn Nhất,Khu dân cư Trung Sơn,13812.000000000002,False,55
+375,1,Lượt đi: Bến tàu thủy Bình An – Đường Liên Phường,Đường Liên Phường,153,Ga tàu thuỷ Bình An,Liên Phường,16613.000000000007,True,55
+375,2,Lượt về: Đường Liên Phường - Bến tàu thủy Bình An,Bến tàu thủy Bình An,153,Liên Phường,Ga tàu thuỷ Bình An,18969.99999999999,False,55
+356,1,Lượt đi: Trường Đại học Quản lý và Công nghệ TP. HCM - Bến xe buýt dạ cầu Sài Gòn,Masteri An Phú,154,Trường Đại học Quản lý và Công nghệ TP. HCM,Bến xe buýt dạ cầu Sài Gòn,18233.999999999996,True,55
+356,2,Lượt về: Bến xe buýt dạ cầu Sài Gòn - Trường Đại học Quản lý và Công nghệ TP. HCM,Trường Đại học Quản lý và Công nghệ,154,Bến xe buýt dạ cầu Sài Gòn,Trường Đại học Quản lý và Công nghệ TP. HCM,15969.0,False,55
+345,1,Lượt đi,Ga Nhà hát Thành phố,155,Ga Bến Thành,Ga Bến Thành,6535.0,True,30
+347,1,Lượt đi: Bến Thành - Ga Hòa Hưng - Bệnh viện Mắt,Bệnh viện Mắt TP.HCM,156D,Ga Bến Thành,Ga Bến Thành,8344.0,True,30
+349,1,Lượt về,Ga Hòa Hưng,156V,Ga Bến Thành,Ga Bến Thành,7764.000000000002,True,30
+373,1,Lượt đi: Bến xe Văn Thánh - Khu Dân cư Thạnh Mỹ Lợi,Khu dân cư Thạnh Mỹ Lợi,157,Bến xe Văn Thánh,Khu dân cư Thạnh Mỹ Lợi,17003.0,True,55
+373,2,Lượt về: Khu Dân cư Thạnh Mỹ Lợi - Bến xe buýt Văn Thánh,Bến xe buýt Văn Thánh,157,Khu dân cư Thạnh Mỹ Lợi,Bến xe Văn Thánh,14813.999999999996,False,55
+372,1,Lượt đi,Cư xá Thanh Đa,158,Bến xe Văn Thánh,Bến xe Văn Thánh,10383.0,True,25
+344,1,Lượt đi: Chung cư Ngô Tất Tố - Ngã tư Hàng Xanh ,Ga Tân Cảng,159,Bến xe buýt Ga Metro Văn Thánh,Bến xe buýt Ga Metro Văn Thánh,8540.0,True,20
+38,1,Lượt đi: Bến xe buýt Chợ Lớn (Bến A) - Bến xe buýt Tân Phú,Bến xe buýt Tân Phú,16,Bến xe buýt Chợ Lớn - A,Bến xe buýt Tân Phú,17012.000000000004,True,55
+38,2,Lượt về: Bến xe buýt Tân Phú - Bến xe buýt Chợ Lớn (Bến A),Bến xe buýt Chợ Lớn,16,Bến xe buýt Tân Phú,Bến xe buýt Chợ Lớn - A,18866.999999999993,False,55
+365,1,Lượt đi: Ga Văn Thánh - Vinhomes Central Park,Vinhomes Central Park ,160,Bến xe buýt Ga Metro Văn Thánh,Bến xe buýt Ga Metro Văn Thánh,5848.0,True,15
+364,1,Lượt đi: Bến xe Văn Thánh - Bến xe Ngã tư Ga,Lượt đi: Bến xe Văn Thánh - Bến xe Ngã tư Ga,161,Bến xe Văn Thánh,Bến xe Ngã tư Ga,16486.0,True,50
+364,2,Lượt về: Bến xe Ngã tư Ga - Bến xe Văn Thánh,Lượt về: Bến xe Ngã tư Ga - Bến xe Văn Thánh,161,Bến xe Ngã tư Ga,Bến xe Văn Thánh,15861.000000000002,False,50
+362,1,Lượt đi: Ga Thủ Đức - Bến xe buýt Ga Bình Thái,Ga Bình Thái,162,Ga Thủ Đức,BẾN XE BUÝT GA BÌNH THÁI,10872.0,True,30
+362,2,Lượt về: Bến xe buýt Ga Bình Thái - Ga Thủ Đức,Ga Thủ Đức,162,BẾN XE BUÝT GA BÌNH THÁI,Ga Thủ Đức,10896.999999999998,False,30
+393,1,Lượt đi,Cao đẳng Công Thương,163D,BẾN XE BUÝT GA BÌNH THÁI,BẾN XE BUÝT GA BÌNH THÁI,8336.000000000002,True,25
+394,1,Lượt về,Trường Trung học cơ sở Phước Bình,163V,BẾN XE BUÝT GA BÌNH THÁI,BẾN XE BUÝT GA BÌNH THÁI,8415.0,True,25
+395,1,Lượt đi,Chung cư Topaz,164D,BẾN XE BUÝT ĐẠI HỌC NÔNG LÂM,BẾN XE BUÝT ĐẠI HỌC NÔNG LÂM,10221.000000000002,True,35
+396,1,Lượt về,Ga Metro Khu Công nghệ cao,164V,BẾN XE BUÝT ĐẠI HỌC NÔNG LÂM,BẾN XE BUÝT ĐẠI HỌC NÔNG LÂM,10331.999999999998,True,35
+359,1,Lượt đi,Khu Công nghệ cao,165,BẾN XE BUÝT ĐẠI HỌC NÔNG LÂM,BẾN XE BUÝT ĐẠI HỌC NÔNG LÂM,16548.999999999993,True,60
+376,1,Lượt đi: Đại học Quốc Gia - Suối Tiên,Suối Tiên,166,Ga Đại học Quốc gia,Ga Đại học Quốc gia,6551.999999999999,True,20
+350,1,Lượt đi,Khu Chế xuất Linh Trung 1,167D,Trường Đại học Công nghệ TP.HCM cơ sở Khu Công nghệ cao,Trường Đại học Công nghệ TP.HCM cơ sở Khu Công nghệ cao,18063.999999999996,True,55
+353,1,Lượt về,Ga Khu công nghệ cao,167V,Trường Đại học Công nghệ TP.HCM cơ sở Khu Công nghệ cao,Trường Đại học Công nghệ TP.HCM cơ sở Khu Công nghệ cao,19529.000000000007,True,55
+355,1,Lượt đi: Trường Đại học Ngân hàng cơ sở Thủ Đức - Trường Đại học Ngân hàng cơ sở Thủ Đức,Nhà Thiếu nhi Thành phố Thủ Đức,168D,Trường Đại học Ngân hàng cơ sở Thủ Đức,Trường Đại học Ngân hàng cơ sở Thủ Đức,6072.0,True,25
+367,1,Lượt về:  Đại học Sư phạm kỹ thuật Thành phố - Nhà Thiếu nhi Thành phố Thủ Đức - Ga Metro Bình Thái,Ga Thủ Đức,168V,Trường Đại học Ngân hàng cơ sở Thủ Đức,Trường Đại học Ngân hàng cơ sở Thủ Đức,6799.0,True,25
+368,1,Lượt đi,Cảng Phúc Long,169D,Ga Bình Thái,Ga Bình Thái,7938.999999999998,True,25
+369,1,Lượt về,Vincom Thủ Đức,169V,Ga Bình Thái,Ga Bình Thái,7890.0,True,25
+426,1,Lượt đi: Bến xe buýt ĐH Quốc gia TPHCM (Khu A) - Bến Xe Buýt ÐH Quốc Gia (Khu B),Bến xe buýt khu B,170,Bến xe buýt Khu A - Đại học Quốc gia TP.HCM,Bến xe buýt Khu B - Đại học Quốc gia TP.HCM,14180.0,True,45
+426,2,Lượt về: Bến xe buýt ÐH Quốc Gia (Khu B) - Bến xe buýt ĐH Quốc gia TPHCM (Khu A),Bến xe buýt khu A,170,Bến xe buýt Khu B - Đại học Quốc gia TP.HCM,Bến xe buýt Khu A - Đại học Quốc gia TP.HCM,16936.0,False,45
+405,1,Lượt đi: Bến xe Phú Chánh - Bến xe buýt Sài Gòn,Bến Thành,171,Bến xe Phú Chánh,Bến xe buýt Sài Gòn,48755.99999999999,True,100
+405,2,Lượt về: Bến xe buýt Sài Gòn - Bến xe Phú Chánh,Bến xe Phú Chánh,171,Bến xe buýt Sài Gòn,Bến xe Phú Chánh,48310.00000000003,False,100
+404,1,Lượt đi: Bến xe Vũng Tàu - Bến xe buýt Sài Gòn,Bến Thành,172,BẾN XE VŨNG TÀU,Bến xe buýt Sài Gòn,101434.00000000001,True,210
+404,2,Lượt về: Bến xe buýt Sài Gòn - Bến xe Vũng Tàu,Bến xe Vũng Tàu,172,Bến xe buýt Sài Gòn,BẾN XE VŨNG TÀU,101884.0,False,210
+421,1,Chợ Côn Đảo - Cảng Hàng không Côn Đảo,Cỏ Ống,173,Chợ Côn Đảo,Cảng Hàng không Côn Đảo,17232.0,True,30
+421,2,Cảng Hàng không Côn Đảo - Chợ Côn Đảo,Trung tâm Côn Đảo,173,Cảng Hàng không Côn Đảo,Chợ Côn Đảo,17119.0,False,30
+435,1,Công viên Ánh Sáng - Công viên Ánh Sáng,Công viên Ánh Sáng - Công viên Ánh Sáng,179,Công viên Ánh Sáng,Công viên Ánh Sáng,7371.0,True,30
+40,79,Lượt đi: Bến xe buýt Sài Gòn - Bến xe buýt Hiệp Thành,Chợ Hiệp Thành,18,Bến xe buýt Sài Gòn,Bến xe buýt Hiệp Thành,23593.00000000001,True,75
+40,80,Lượt về: Bến xe buýt Hiệp Thành - Bến xe buýt Sài Gòn,Bến Thành,18,Bến xe buýt Hiệp Thành,Bến xe buýt Sài Gòn,23499.0,False,75
+436,1,Vinhomes Grandpark - Vinhomes Grandpark,Trung tâm thành phố,180,Vinhomes Grandpark,Vinhomes Grandpark,52860.00000000001,True,180
+41,1,Lượt đi: Bến xe buýt Sài Gòn - Bến xe buýt ĐH Quốc gia TPHCM (mới),Đại học Quốc gia,19,Bến xe buýt Sài Gòn,Bến xe buýt Khu A - Đại học Quốc gia TP.HCM,30610.000000000004,True,80
+41,2,Lượt về: Bến xe buýt ĐH Quốc gia TPHCM (mới) - Bến xe buýt Sài Gòn,Bến Thành,19,Bến xe buýt Khu A - Đại học Quốc gia TP.HCM,Bến xe buýt Sài Gòn,29826.0,False,80
+42,83,Lượt đi: Bến xe buýt Sài Gòn - Bình Khánh,Nhà Bè,20,Bến xe buýt Sài Gòn,Bến xe buýt Bình Khánh,16855.000000000004,True,50
+42,84,Lượt về: Bình Khánh - Bến xe buýt Sài Gòn,Bến Thành,20,Bến xe buýt Bình Khánh,Bến xe buýt Sài Gòn,17364.0,False,50
+43,1,Lượt đi: Bến xe buýt Quận 8 - Bến xe buýt Lê Minh Xuân,Bến xe buýt Lê Minh Xuân,22,Bến xe buýt Quận 8,Bến xe buýt Lê Minh Xuân,25251.999999999985,True,75
+43,2,Lượt về: Bến xe buýt Lê Minh Xuân - Bến xe buýt Quận 8,Bến xe buýt Quận 8,22,Bến xe buýt Lê Minh Xuân,Bến xe buýt Quận 8,27230.0,False,75
+44,87,Lượt đi: Bến xe buýt Chợ Lớn (Bến B) -  Bến xe buýt Cầu Lớn,Cầu Lớn,23,Bến xe buýt Chợ Lớn - B,Bến xe buýt Cầu Lớn,23150.0,True,75
+44,88,Lượt về: Bến xe buýt Cầu Lớn - Bến xe buýt Chợ Lớn (Bến B),Bến xe buýt Chợ Lớn,23,Bến xe buýt Cầu Lớn,Bến xe buýt Chợ Lớn - B,22942.000000000004,False,75
+45,1,Lượt đi: Bến xe Miền Đông - Bến xe buýt Hóc Môn,Hóc Môn,24,Bến xe Miền Đông,Bến xe buýt Hóc Môn,29051.0,True,75
+45,2,Lượt về: Bến xe buýt Hóc Môn - Bến xe Miền Đông,Bến xe Miền Đông,24,Bến xe buýt Hóc Môn,Bến xe Miền Đông,26201.99999999999,False,75
+46,91,Lượt đi: Bến xe Quận 8 - KDC Vĩnh Lộc A,Khu dân cư Vĩnh Lộc A,25,Bến xe buýt Quận 8,KDC VĨNH LỘC A,22916.000000000007,True,60
+46,92,Lượt về: KDC Vĩnh Lộc A - Bến xe Quận 8,Bến Xe buýt Quận 8,25,KDC VĨNH LỘC A,Bến xe buýt Quận 8,22719.999999999996,False,60
+48,95,Lượt đi: Bến xe buýt Sài Gòn - Bến xe An Sương,Bến xe An Sương,27,Bến xe buýt Sài Gòn,Bến xe An Sương,16282.0,True,65
+48,96,Lượt về: Bến xe An Sương - Bến xe buýt Sài Gòn,Bến xe buýt Sài Gòn,27,Bến xe An Sương,Bến xe buýt Sài Gòn,15286.0,False,65
+49,99,Lượt về: Chợ Xuân Thới Thượng - Bến xe buýt Sài Gòn,Bến xe buýt Sài Gòn,28,Xuân Thới Thượng,Bến xe buýt Sài Gòn,27144.0,False,80
+49,100,Lượt đi: Bến xe buýt Sài Gòn - Chợ Xuân Thới Thượng,Chợ Xuân Thới Thượng,28,Bến xe buýt Sài Gòn,Xuân Thới Thượng,26480.999999999985,True,80
+50,99,Lượt đi: Bến Phà Cát Lái - Chợ Nông Sản Thủ Đức,Chợ nông sản Thủ Đức,29,Đường A1 (Phà Cát Lái),Chợ nông sản Thủ Đức,20401.000000000007,True,70
+50,100,Lượt về: Chợ Nông Sản Thủ Đức - Bến Phà Cát Lái,Phà Cát Lái,29,Chợ nông sản Thủ Đức,Đường A1 (Phà Cát Lái),23620.0,False,70
+51,1,Lượt đi: Cư xá Nhiêu Lộc - Bến xe Văn Thánh,Bến xe buýt Văn Thánh,30,Cư xá Nhiêu Lộc,Bến xe Văn Thánh,19047.999999999996,True,50
+51,2,Lượt về: Bến xe Văn Thánh - Cư xá Nhiêu Lộc,Chợ Tân Hương,30,Bến xe Văn Thánh,Cư xá Nhiêu Lộc,19917.000000000007,False,50
+52,1,Lượt đi: Đại học Tôn Đức Thắng - Đại học Văn Lang,Đại học Văn Lang,31,Đại học Tôn Đức Thắng,Công viên Đặng Thùy Trâm,21283.0,True,80
+52,2,Lượt về: Đại học Văn Lang - Đại học Tôn Đức Thắng,Đại Học Tôn Đức Thắng,31,Công viên Đặng Thùy Trâm,Đại học Tôn Đức Thắng,21325.999999999996,False,80
+53,105,Lượt đi: Bến xe Miền Tây - Bến xe Ngã tư Ga,Bến xe Ngã tư Ga,32,Bến xe Miền Tây,Bến xe Ngã tư Ga,25492.0,True,90
+53,106,Lượt về: Bến xe Ngã tư Ga - Bến xe Miền Tây,Bến xe Miền Tây,32,Bến xe Ngã tư Ga,Bến xe Miền Tây,26755.000000000004,False,90
+54,1,Lượt đi: Bến xe An Sương - Bến xe buýt ĐH Quốc gia TPHCM (mới),Đại học Quốc gia,33,Bến xe An Sương,Bến xe buýt Khu A - Đại học Quốc gia TP.HCM,25592.0,True,60
+54,2,Lượt về: Bến xe buýt ĐH Quốc gia TPHCM (mới) - Bến xe An Sương,Bến xe An Sương,33,Bến xe buýt Khu A - Đại học Quốc gia TP.HCM,Bến xe An Sương,25038.000000000007,False,60
+55,1,Lượt đi: Bến xe buýt Sài Gòn - Bến xe buýt Quận 8,Bến xe buýt Quận 8,34,Bến xe buýt Sài Gòn,Bến xe buýt Quận 8,20004.0,True,60
+55,2,Lượt về: Bến xe buýt Quận 8 - Bến xe buýt Sài Gòn,Bến xe buýt Sài Gòn,34,Bến xe buýt Quận 8,Bến xe buýt Sài Gòn,21577.0,False,60
+57,113,Lượt đi: Bến xe buýt Sài Gòn - Bến xe buýt Thới An,Thới An,36,Bến xe buýt Sài Gòn,Bến xe buýt Thới An,19704.0,True,70
+57,114,Lượt về: Bến xe buýt Thới An - Bến xe buýt Sài Gòn,Bến Thành,36,Bến xe buýt Thới An,Bến xe buýt Sài Gòn,19082.999999999985,False,70
+59,117,Lượt đi: Khu dân cư Tân Quy- Bến xe buýt Đầm Sen,Đầm Sen,38,Đầu bến Tân Quy,Bến xe buýt Đầm Sen,16632.999999999996,True,65
+59,118,Lượt về: Bến xe buýt Đầm Sen - Khu dân cư Tân Quy,Khu dân cư Tân Quy,38,Bến xe buýt Đầm Sen,Đầu bến Tân Quy,18541.000000000004,False,65
+60,3,Lượt đi: Bến xe buýt Sài Gòn - Bến xe Miền Tây,Bến xe Miền Tây,39,Bến xe buýt Sài Gòn,Bến xe Miền Tây,18200.999999999996,True,55
+60,4,Lượt về: Bến xe Miền Tây - Bến xe buýt Sài Gòn,Bến Thành,39,Bến xe Miền Tây,Bến xe buýt Sài Gòn,18000.0,False,55
+62,123,Lượt đi: Bến xe Miền Tây - Bến xe An Sương,Bến xe An Sương,41,Bến xe Miền Tây,Bến xe An Sương,22860.0,True,60
+62,124,Lượt về: Bến xe An Sương - Bến xe Miền Tây,Bến xe Miền Tây,41,Bến xe An Sương,Bến xe Miền Tây,22223.0,False,60
+64,1,Bến xe Miền Đông - Trường Đại học Quản lý và công nghệ,Trường Đại học Quản lý và Công nghệ,43,Bến xe Miền Đông,Trường Đại học Quản lý và Công nghệ TP. HCM,19266.000000000004,True,65
+64,2,Trường Đại học Quản lý và Công nghệ - Bến xe Miền Đông,Bến xe Miền Đông,43,Trường Đại học Quản lý và Công nghệ TP. HCM,Bến xe Miền Đông,20263.0,False,65
+65,129,Lượt đi: Cảng Quận 4 - Bến đò Bình Quới,Bình Quới,44,Bến xe buýt Kho Muối,Bến đò Bình Quới,15978.0,True,60
+65,130,Lượt về: Bến đò Bình Quới - Cảng Quận 4,Cảng Quận 4,44,Bến đò Bình Quới,Bến xe buýt Kho Muối,17260.000000000004,False,60
+66,1,Lượt đi: Đại học Kinh Tế - Bến xe Miền Đông,Bến xe Miền Đông,45,Đại học Kinh Tế TP.HCM (Cơ sở Nguyễn Văn Linh),Bến xe Miền Đông,22613.000000000004,True,80
+66,2,Lượt về: Bến xe Miền Đông - Đại học Kinh Tế,Đại học Kinh tế,45,Bến xe Miền Đông,Đại học Kinh Tế TP.HCM (Cơ sở Nguyễn Văn Linh),23169.000000000007,False,80
+67,133,Lượt đi: Bến xe buýt Kho Muối - Mễ Cốc,Bến Mễ Cốc,46,Bến xe buýt Kho Muối,Bến Mễ Cốc (Rạch Cát),17494.000000000007,True,65
+67,134,Lượt về: Mễ Cốc - Bến xe buýt Kho Muối,Công viên Tôn Thất Thuyết,46,Bến Mễ Cốc (Rạch Cát),Bến xe buýt Kho Muối,22091.0,False,65
+68,1,Lượt đi: Bến xe buýt Chợ Lớn - Hưng Long,Hưng Long,47,Bến xe buýt Chợ Lớn,Hưng Long,17462.999999999996,True,50
+68,2,Lượt về: Hưng Long - Bến xe buýt Chợ Lớn,Bến xe buýt Chợ Lớn,47,Hưng Long,Bến xe buýt Chợ Lớn,17549.000000000004,False,50
+69,1,Lượt đi: Bến xe buýt Tân Phú - Bến xe buýt Hiệp Thành,Chợ Hiệp Thành,48,Bến xe buýt Tân Phú,Bến xe buýt Hiệp Thành,21502.999999999993,True,55
+69,2,Lượt về: Bến xe buýt Hiệp Thành - Bến xe buýt Tân Phú,Bến xe buýt Tân Phú,48,Bến xe buýt Hiệp Thành,Bến xe buýt Tân Phú,21776.000000000004,False,55
+70,1,Lượt đi: Đại học Bách Khoa - Bến xe buýt ĐH Quốc gia TPHCM (mới),Đại học Quốc gia,50,Đại học Bách Khoa,Bến xe buýt Khu A - Đại học Quốc gia TP.HCM,30721.999999999996,True,65
+70,2,Lượt về: Bến xe buýt ĐH Quốc gia TPHCM (mới) - Đại học Bách Khoa,Đại học Bách khoa,50,Bến xe buýt Khu A - Đại học Quốc gia TP.HCM,Đại học Bách Khoa,29818.0,False,65
+72,1,Lượt đi: Bến xe buýt Sài Gòn - Bến xe buýt ĐH Quốc gia TPHCM (mới),Đại học Quốc gia,52,Bến xe buýt Sài Gòn,Bến xe buýt Khu A - Đại học Quốc gia TP.HCM,24206.0,True,70
+72,2,Lượt về: Bến xe buýt ĐH Quốc gia TPHCM (mới) - Bến xe buýt Sài Gòn,Bến Thành,52,Bến xe buýt Khu A - Đại học Quốc gia TP.HCM,Bến xe buýt Sài Gòn,24998.999999999996,False,70
+73,1,Lượt đi: Lê Hồng Phong -  Bến xe buýt ÐH Quốc Gia,Đại học Quốc gia,53,Lê Hồng Phong,Bến xe buýt Khu B - Đại học Quốc gia TP.HCM,33081.0,True,75
+73,2,Lượt về: Bến xe buýt Đại học Quốc Gia (Khu B) - Lê Hồng Phong,Lê Hồng Phong,53,Bến xe buýt Khu B - Đại học Quốc gia TP.HCM,Lê Hồng Phong,33448.00000000001,False,75
+75,1,Lượt đi: Bến xe buýt Công viên phần mềm Quang Trung - Bến xe Văn Thánh,Bến xe buýt Văn Thánh,55,Bến xe buýt Công viên phần mềm Quang Trung,Bến xe Văn Thánh,19666.000000000007,True,45
+75,2,Lượt về: Bến xe Văn Thánh - Bến xe buýt Công viên phần mềm Quang Trung,Công viên phần mềm Quang Trung,55,Bến xe Văn Thánh,Bến xe buýt Công viên phần mềm Quang Trung,16017.000000000004,False,45
+76,1,Lượt đi: Bến xe buýt Chợ Lớn - Bến xe Miền Đông mới,Bến xe Miền Đông mới,56,Bến xe buýt Chợ Lớn,Bến xe Miền Đông mới,33086.0,True,60
+76,2,Lượt về: Bến xe Miền Đông mới - Bến xe buýt Chợ Lớn,Bến xe buýt Chợ Lớn,56,Bến xe Miền Đông mới,Bến xe buýt Chợ Lớn,33028.00000000001,False,60
+77,153,Lượt đi: Chợ Phước Bình - Trường THPT Hiệp Bình,Trường Trung học Phổ thông Hiệp Bình,57,Chợ Phước Bình,Trường Trung học Phổ thông Hiệp Bình,13537.0,True,42
+77,154,Lượt về: Trường THPT Hiệp Bình - Chợ Phước Bình,Chợ Phước Bình,57,Trường Trung học Phổ thông Hiệp Bình,Chợ Phước Bình,13479.999999999998,False,42
+78,1,Lượt đi: Bến xe Ngã tư Ga - KCN Đông Nam,Khu công nghiệp Đông Nam,58,Bến xe Ngã tư Ga,Khu công nghiệp Đông Nam,23239.0,True,60
+78,2,Lượt về: KCN Đông Nam - Bến xe Ngã tư Ga,Bến xe Ngã tư Ga,58,Khu công nghiệp Đông Nam,Bến xe Ngã tư Ga,21057.999999999996,False,60
+79,157,Lượt đi: Bến xe buýt Quận 8 - Bến xe Ngã tư Ga,Bến xe Ngã tư Ga,59,Bến xe buýt Quận 8,Bến xe Ngã tư Ga,23640.000000000007,True,87
+79,158,Lượt về: Bến xe Ngã tư Ga - Bến xe buýt Quận 8,Bến xe buýt Quận 8,59,Bến xe Ngã tư Ga,Bến xe buýt Quận 8,24678.0,False,87
+81,1,Lượt đi: Bến xe Miền Tây - Bến xe Biên Hòa,Bến xe Biên Hòa,60-1,Bến xe Miền Tây,Bến xe Biên Hòa,62666.0,True,130
+81,2,Lượt về: Bến xe Biên Hòa - Bến xe Miền Tây,Bến xe Miền Tây,60-1,Bến xe Biên Hòa,Bến xe Miền Tây,61438.0,False,130
+422,1,Lượt đi: Bến xe khách Bình Dương - KCN Tân Thành,Đồng Xoài,60-15,Bến xe khách Bình Dương,KCN Tân Thành,88857.0000000001,True,150
+422,2,Lượt về: KCN Tân Thành - Bến xe khách Bình Dương,Thủ Dầu Một,60-15,KCN Tân Thành,Bến xe khách Bình Dương,88347.99999999994,False,150
+423,1,Khu Du lịch Đại Nam - Khu du lịch sinh thái Vườn Xoài,Khu du lịch sinh thái Vườn Xoài,60-18,Khu Du lịch Đại Nam,Khu du lịch sinh thái Vườn Xoài,55363.00000000001,True,120
+423,2,Khu du lịch sinh thái Vườn Xoài - Khu Du lịch Đại Nam,Khu du lịch Đại Nam,60-18,Khu du lịch sinh thái Vườn Xoài,Khu Du lịch Đại Nam,54504.0,False,120
+215,1,Lượt đi: Đại học Nông Lâm - Bến xe Phú Túc,Bến xe Phú Túc,60-2,BẾN XE BUÝT ĐẠI HỌC NÔNG LÂM,Bến xe Phú Túc,70474.0,True,124
+215,2,Lượt về: Bến xe Phú Túc - Đại học Nông Lâm,Đại học Nông Lâm,60-2,Bến xe Phú Túc,BẾN XE BUÝT ĐẠI HỌC NÔNG LÂM,69729.99999999999,False,124
+82,1,Lượt đi: Bến xe Miền Đông - Bến xe KCN Nhơn Trạch,Khu Công nghiệp Nhơn Trạch,60-3,Bến xe Miền Đông,Bến xe KCN Nhơn Trạch,56315.0,True,110
+82,2,Lượt về: Bến xe KCN Nhơn Trạch - Bến xe Miền Đông,Bến xe Miền Đông (cũ),60-3,Bến xe KCN Nhơn Trạch,Bến xe Miền Đông,55525.0,False,110
+381,1,Lượt đi: Bến Xe Buýt ÐH Quốc Gia Khu A - Bến xe Biên Hòa,Lượt đi: Bến Xe Buýt ÐH Quốc Gia Khu A - Bến xe Biên Hòa,60-5,Bến xe buýt Khu B - Đại học Quốc gia TP.HCM,Bến xe Biên Hòa,16691.0,True,40
+381,2,Lượt về: Bến xe Biên Hòa - Bến Xe Buýt ÐH Quốc Gia,Lượt về: Bến xe Biên Hòa - Bến Xe Buýt ÐH Quốc Gia,60-5,Bến xe Biên Hòa,Bến xe buýt Khu B - Đại học Quốc gia TP.HCM,16217.0,False,40
+382,1,Lượt đi: Bến xe Miền Đông mới - Bến xe Biên Hòa,Bến xe Biên Hòa,60-7,Bến xe Miền Đông mới,Bến xe Biên Hòa,21838.0,True,50
+382,2,Lượt về: Bến xe Biên Hòa - Bến xe Miền Đông mới,Bến xe Miền Đông mới,60-7,Bến xe Biên Hòa,Bến xe Miền Đông mới,26691.0,False,50
+84,1,Lượt đi: Bến xe buýt Chợ Lớn - B - Bến xe buýt Lê Minh Xuân,Bến xe buýt Lê Minh Xuân,61,Bến xe buýt Chợ Lớn - B,Bến xe buýt Lê Minh Xuân,19800.0,True,55
+84,2,Lượt về: Bến xe buýt Lê Minh Xuân - Bến xe buýt Chợ Lớn - B,Bến xe buýt Chợ Lớn,61,Bến xe buýt Lê Minh Xuân,Bến xe buýt Chợ Lớn - B,19760.99999999999,False,55
+407,1,Đại học Thủ Dầu Một (CS1) - Trung Tâm Hội Nghị Triển Lãm Bến Cát,Mỹ Phước,61-2,Đại học Thủ Dầu Một (CS1),Trung Tâm Hội Nghị Triển Lãm Bến Cát,32856.0,True,65
+407,2,Trung Tâm Hội Nghị Triển Lãm Bến Cát - Đại học Thủ Dầu Một (CS1),Thủ Dầu Một,61-2,Trung Tâm Hội Nghị Triển Lãm Bến Cát,Đại học Thủ Dầu Một (CS1),32709.000000000004,False,65
+86,1,Lượt đi: Bến xe khách Bình Dương - Bến xe An Sương,Bến xe An Sương,61-3,Bến xe khách Bình Dương,Bến xe An Sương,31983.99999999999,True,75
+86,2,Lượt về: Bến xe An Sương - Bến xe khách Bình Dương,Thủ Dầu Một,61-3,Bến xe An Sương,Bến xe khách Bình Dương,31656.000000000004,False,75
+409,1,Lượt đi: Tòa nhà Becamex Tower - Văn phòng Công ty xe buýt Becamex,Văn phòng công ty xe buýt Becamex Tokyu,61-37,Tòa nhà Becamex Tower,Văn phòng Công ty xe buýt Becamex,17616.99999999999,True,0
+409,2,Lượt về: Văn phòng Công ty xe buýt Becamex - Tòa nhà Becamex Tower,Becamex Tower,61-37,Văn phòng Công ty xe buýt Becamex,Tòa nhà Becamex Tower,18398.000000000007,False,48
+410,1,Lượt đi: Tòa nhà Becamex Tower - Trường Ngô Thời Nhiệm,Trường Ngô Thời Nhiệm,61-38,Tòa nhà Becamex Tower,Trường Ngô Thời Nhiệm,16217.0,True,46
+410,2,Lượt về: Trường Ngô Thời Nhiệm - Tòa nhà Becamex Tower,Becamex Tower,61-38,Trường Ngô Thời Nhiệm,Tòa nhà Becamex Tower,16441.0,False,46
+411,1,Lượt đi: Tòa nhà Becamex Tower - Nhà ở An Sinh xã hội Hòa Lợi,Nhà ở An sinh xã hội Hòa Lợi,61-39,Tòa nhà Becamex Tower,Nhà ở An Sinh xã hội Hòa Lợi,23897.0,True,70
+411,2,Lượt về: Nhà ở An Sinh xã hội Hòa Lợi - Tòa nhà Becamex Tower,Becamex Tower,61-39,Nhà ở An Sinh xã hội Hòa Lợi,Tòa nhà Becamex Tower,24638.000000000004,False,70
+419,1,Lượt đi: Bến xe Bình Dương - Bến xe Dầu Tiếng,Dầu Tiếng,61-4,Bến xe khách Bình Dương,Bến xe Dầu Tiếng,56647.999999999985,True,100
+419,2,Lượt về: Bến xe Dầu Tiếng - Bến xe Thủ Dầu Một,Thủ Dầu Một,61-4,Bến xe Dầu Tiếng,Bến xe khách Bình Dương,56975.0,False,100
+412,1,Lượt đi: Tòa nhà Becamex Tower - NHÀ Ở AN SINH XÃ HỘI ĐỊNH HÒA,Nhà ở an sinh xã hội Định Hoà,61-51,Tòa nhà Becamex Tower,NHÀ Ở AN SINH XÃ HỘI ĐỊNH HÒA,19798.999999999996,True,55
+412,2,Lượt về: NHÀ Ở AN SINH XÃ HỘI ĐỊNH HÒA - Tòa nhà Becamex Tower,Becamex Tower,61-51,NHÀ Ở AN SINH XÃ HỘI ĐỊNH HÒA,Tòa nhà Becamex Tower,20534.999999999993,False,55
+413,1,Lượt đi: Tòa nhà Becamex Tower - Văn phòng Công ty xe buýt Becamex,Văn phòng công ty xe buýt Becamex Tokyu,61-52,Tòa nhà Becamex Tower,Văn phòng Công ty xe buýt Becamex,18517.99999999999,True,48
+413,2,Lượt về: Văn phòng Công ty xe buýt Becamex - Tòa nhà Becamex Tower,Becamex Tower,61-52,Văn phòng Công ty xe buýt Becamex,Tòa nhà Becamex Tower,18984.0,False,48
+414,1,Lượt đi: Tòa nhà Becamex Tower - Trường Ngô Thời Nhiệm,Trường Ngô Thời Nhiệm,61-53,Tòa nhà Becamex Tower,Trường Ngô Thời Nhiệm,16800.999999999996,True,42
+414,2,Lượt về: Trường Ngô Thời Nhiệm - Tòa nhà Becamex Tower,Becamex Tower,61-53,Trường Ngô Thời Nhiệm,Tòa nhà Becamex Tower,16914.000000000007,False,42
+415,1,Lượt đi: Tòa nhà Becamex Tower - Đại học Quốc tế Miền Đông (Trạm 2),Đại học Quốc Tế Miền Đông,61-55,Tòa nhà Becamex Tower,Đại học Quốc tế Miền Đông (Trạm 2),15993.999999999998,True,37
+415,2,Lượt về: Đại học Quốc tế Miền Đông (Trạm 2) - Tòa nhà Becamex Tower,Becamex Tower,61-55,Đại học Quốc tế Miền Đông (Trạm 2),Tòa nhà Becamex Tower,17351.999999999996,False,37
+416,1,Lượt đi: Trạm trung chuyển Hikari - NHÀ Ở AN SINH XÃ HỘI ĐỊNH HÒA,Nhà ở an sinh xã hội Định Hòa,61-67,Trạm trung chuyển Hikari,NHÀ Ở AN SINH XÃ HỘI ĐỊNH HÒA,7183.0,True,19
+416,2,Lượt về: NHÀ Ở AN SINH XÃ HỘI ĐỊNH HÒA - Trạm trung chuyển Hikari,Hikari,61-67,NHÀ Ở AN SINH XÃ HỘI ĐỊNH HÒA,Trạm trung chuyển Hikari,6700.0,False,19
+417,1,Lượt đi: Trạm trung chuyển Hikari - Nhà ở An Sinh xã hội Hòa Lợi,Nhà ở an sinh xã hội Hòa Lợi,61-68,Trạm trung chuyển Hikari,Nhà ở An Sinh xã hội Hòa Lợi,10588.000000000002,True,1
+417,2,Lượt về: Nhà ở An Sinh xã hội Hòa Lợi - Trạm trung chuyển Hikari,Hikari,61-68,Nhà ở An Sinh xã hội Hòa Lợi,Trạm trung chuyển Hikari,10661.000000000004,False,29
+418,1,Lượt đi: Trạm trung chuyển Hikari - Bưu điện Thành phố Bến Cát,Thành phố Bến Cát,61-70,Trạm trung chuyển Hikari,Bưu điện Thành phố Bến Cát,27522.0,True,65
+418,2,Lượt về: Bưu điện Thành phố Bến Cát - Trạm trung chuyển Hikari,Thành phố mới,61-70,Bưu điện Thành phố Bến Cát,Trạm trung chuyển Hikari,27111.000000000004,False,65
+420,1,Lượt đi: Thành phố mới - Thành phố Tân Uyên,Thành phố Tân Uyên,61-73,Thành phố mới,Thành phố Tân Uyên,21167.999999999993,True,50
+420,2,Lượt về: Thành phố Tân Uyên - Thành phố mới,Thành phố mới,61-73,Thành phố Tân Uyên,Thành phố mới,20093.999999999985,False,50
+348,1,Lượt đi: Trạm trung chuyển Hikari - Bến xe Miền Đông mới,Bến xe Miền Đông mới,61-77,Trạm trung chuyển Hikari,Bến xe Miền Đông mới,36797.0,True,90
+348,2,Lượt về: Bến xe Miền Đông mới - Trạm trung chuyển Hikari,Thành phố mới,61-77,Bến xe Miền Đông mới,Trạm trung chuyển Hikari,36436.0,False,90
+90,1,Lượt đi: Bến xe Thủ Dầu Một - Bến xe Miền Đông,Bến xe Miền Đông,61-8,Bến xe khách Bình Dương,Bến xe Miền Đông,23574.00000000001,True,65
+90,2,Lượt về: Bến xe Miền Đông - Bến xe Thủ Dầu Một,Thủ Dầu Một,61-8,Bến xe Miền Đông,Bến xe khách Bình Dương,24636.0,False,65
+346,1,Lượt đi: Bến xe Thủ Dầu Một - Bến xe Miền Đông mới,Bến xe Miền Đông Mới,61-9,Bến xe khách Bình Dương,Bến xe Miền Đông mới,35323.000000000015,True,85
+346,2,Lượt về: Bến xe Miền Đông mới - Bến xe Thủ Dầu Một,Thủ Dầu Một,61-9,Bến xe Miền Đông mới,Bến xe khách Bình Dương,35194.00000000002,False,85
+91,181,Lượt đi: Bến xe buýt Quận 8 - Bến xe buýt Thới An,Thới An,62,Bến xe buýt Quận 8,Bến xe buýt Thới An,23119.99999999999,True,85
+91,182,Lượt về: Bến xe buýt Thới An - Bến xe buýt Quận 8,Bến xe buýt Quận 8,62,Bến xe buýt Thới An,Bến xe buýt Quận 8,25729.00000000002,False,85
+204,1,Lượt đi: Bến xe buýt Chợ Lớn - Bến xe khách Tân Trụ,Bến xe Tân Trụ,62-1,Bến xe buýt Chợ Lớn,Bến xe khách Tân Trụ,43467.0,True,75
+204,2,Lượt về: Bến xe khách Tân Trụ - Bến xe buýt Chợ Lớn,Bến xe buýt Chợ Lớn,62-1,Bến xe khách Tân Trụ,Bến xe buýt Chợ Lớn,43700.0,False,75
+92,1,Lượt đi: Bến xe buýt Chợ Lớn - Bến xe Thanh Vĩnh Đông,Thanh Vĩnh Đông,62-10,Bến xe buýt Chợ Lớn,Bến xe Thanh Vĩnh Đông,69349.0,True,140
+92,2,Lượt về: Bến xe Thanh Vĩnh Đông - Bến xe buýt Chợ Lớn,Bến xe buýt Chợ Lớn,62-10,Bến xe Thanh Vĩnh Đông,Bến xe buýt Chợ Lớn,67667.00000000001,False,140
+93,1,Lượt đi: Bến xe buýt Quận 8 -  Bến xe Tân Tập ,Tân Tập,62-11,Bến xe buýt Quận 8,Bến xe Tân Tập ,34715.0,True,90
+93,2,Lượt về: Bến xe Tân Tập -  Bến xe buýt Quận 8,Bến xe buýt Quận 8,62-11,Bến xe Tân Tập ,Bến xe buýt Quận 8,34718.999999999985,False,90
+94,1,Lượt đi: Bến xe buýt Chợ Lớn (Bến B) - Bến xe Ngã ba Tân Lân,Ngã ba Tân Lân,62-2,Bến xe buýt Chợ Lớn - B,Bến xe Ngã 3 Tân Lân,32586.0,True,80
+94,2,Lượt về: Bến xe Ngã ba Tân Lân - Bến xe buýt Chợ Lớn (Bến B),Bến xe buýt Chợ Lớn,62-2,Bến xe Ngã 3 Tân Lân,Bến xe buýt Chợ Lớn - B,32540.0,False,80
+97,1,Lượt đi: Bến xe An Sương - Bến xe Hậu Nghĩa,Bến xe Hậu Nghĩa,62-5,Bến xe An Sương,Bến xe Hậu Nghĩa,31888.0,True,70
+97,2,Lượt về: Bến xe Hậu Nghĩa - Bến xe An Sương,Bến xe An Sương,62-5,Bến xe Hậu Nghĩa,Bến xe An Sương,31277.0,False,70
+98,1,Lượt đi: Bến xe buýt Chợ Lớn - Bến xe Đức Huệ,Bến xe Đức Huệ,62-7,Bến xe buýt Chợ Lớn,Bến xe Đức Huệ,50982.00000000001,True,115
+98,2,Lượt về: Bến xe Đức Huệ - Bến xe buýt Chợ Lớn,Bến xe buýt Chợ Lớn,62-7,Bến xe Đức Huệ,Bến xe buýt Chợ Lớn,51117.0,False,115
+99,1,Lượt đi: Bến xe buýt Chợ Lớn - Bến xe Tân An,Bến xe Tân An,62-8,Bến xe buýt Chợ Lớn,Bến xe Long An,42823.999999999985,True,80
+99,2,Lượt về: Bến xe Tân An - Bến xe buýt Chợ Lớn,Bến xe buýt Chợ Lớn,62-8,Bến xe Long An,Bến xe buýt Chợ Lớn,42687.000000000015,False,80
+100,1,Lượt đi: Bến xe buýt Quận 8 - Bến xe Gò Công,Thị xã Gò Công,62-9,Bến xe buýt Quận 8,Bến xe Gò Công,50752.99999999999,True,100
+100,2,Lượt về: Bến xe Gò Công - Bến xe buýt Quận 8,Bến xe buýt Quận 8,62-9,Bến xe Gò Công,Bến xe buýt Quận 8,50763.0,False,100
+380,3,Lượt đi: Bến xe buýt Tân Phú - Bến xe Tiền Giang,Bến xe Tiền Giang,63-1,Bến xe buýt Tân Phú,Bến xe Tiền Giang,84580.99999999997,True,180
+380,4,Lượt về: Bến xe Tiền Giang - Bến xe buýt Tân Phú,Bến xe buýt Tân Phú,63-1,Bến xe Tiền Giang,Bến xe buýt Tân Phú,86378.0,False,180
+101,201,Lượt đi: Bến xe Miền Đông - Bến xe buýt Đầm Sen,Đầm Sen,64,Bến xe Miền Đông,Bến xe buýt Đầm Sen,17527.000000000004,True,65
+101,202,Lượt về: Bến xe buýt Đầm Sen - Bến xe Miền Đông,Bến xe Miền Đông,64,Bến xe buýt Đầm Sen,Bến xe Miền Đông,19725.00000000001,False,65
+102,203,Lượt đi: Bến xe buýt Sài Gòn - Bến xe An Sương,Bến xe An Sương,65,Bến xe buýt Sài Gòn,Bến xe An Sương,17676.000000000015,True,70
+102,204,Lượt về: Bến xe An Sương - Bến xe buýt Sài Gòn,Bến Thành,65,Bến xe An Sương,Bến xe buýt Sài Gòn,15956.999999999998,False,70
+383,1,Bến xe Miền Đông - Bến xe Miền đông mới,Bến xe Miền Đông (mới),67,Bến xe Miền Đông,Bến xe Miền đông mới,19592.00000000001,True,50
+383,2,Bến xe Miền đông mới - Bến xe Miền Đông,Bến xe Miền Đông (cũ),67,Bến xe Miền đông mới,Bến xe Miền Đông,20849.99999999999,False,50
+104,1,Lượt đi: Bến xe buýt Chợ Lớn (Bến B) - Đại học tài chính Maketing,Marketing,68,Bến xe buýt Chợ Lớn - B,Đại học tài chính Maketing,20567.0,True,65
+104,2,Lượt về: Đại học tài chính Maketing - Bến xe buýt Chợ Lớn (Bến B),Bến xe buýt Chợ Lớn,68,Đại học tài chính Maketing,Bến xe buýt Chợ Lớn - B,19729.0,False,65
+105,1,Lượt đi: Bến xe buýt Sài Gòn - Trường Trí Tuệ Việt,Khu dân cư Vĩnh Lộc,69,Bến xe buýt Sài Gòn,Trường Trí Tuệ Việt,24497.0,True,85
+105,2,Lượt về: Trường Trí Tuệ Việt - Bến xe buýt Sài Gòn,Bến xe buýt Sài Gòn,69,Trường Trí Tuệ Việt,Bến xe buýt Sài Gòn,25787.0,False,85
+106,211,Lượt đi: Bến xe buýt Tân Quy - Bến xe buýt Bến Súc,Bến Súc,70,Bến xe buýt Tân Quy,Bến xe buýt Bến Súc,25450.999999999993,True,60
+106,212,Lượt về: Bến xe buýt Bến Súc - Bến xe buýt Tân Quy,Tân Quy,70,Bến xe buýt Bến Súc,Bến xe buýt Tân Quy,25507.000000000015,False,60
+107,1,Lượt đi: Bến xe Củ Chi - Bến xe Tây Ninh,Bến xe Tây Ninh,70-1,Bến xe Củ Chi,Bến xe Tây Ninh,67112.0,True,115
+107,2,Lượt về: Bến xe Tây Ninh - Bến xe Củ Chi, Bến xe Củ Chi,70-1,Bến xe Tây Ninh,Bến xe Củ Chi,67851.0,False,115
+108,1,Lượt đi: Bến xe Củ Chi - Khu du lịch Núi Bà Đen,Khu du lịch Núi Bà Đen,70-2,Bến xe Củ Chi,Khu du lịch Núi Bà Đen,69713.0,True,105
+108,2,Lượt về: Khu du lịch Núi Bà Đen - Bến xe Củ Chi,Bến xe Củ Chi,70-2,Khu du lịch Núi Bà Đen,Bến xe Củ Chi,70526.0,False,105
+111,1,Lượt đi: Bến xe An Sương - Phật Cô Đơn,Phật Cô Đơn,71,Bến xe An Sương,Phật Cô Đơn,25090.000000000004,True,65
+111,2,Lượt về: Phật Cô Đơn - Bến xe An Sương,Bến xe An Sương,71,Phật Cô Đơn,Bến xe An Sương,24931.0,False,65
+112,223,Lượt đi: Bến xe buýt Sài Gòn - Bến xe buýt Cầu Kênh Lộ,Hiệp Phước,72,Bến xe buýt Sài Gòn,Cầu Kênh Lộ,22214.999999999996,True,55
+112,224,Lượt về: Bến xe buýt Cầu Kênh Lộ - Bến xe buýt Sài Gòn,Bến xe buýt Sài Gòn,72,Cầu Kênh Lộ,Bến xe buýt Sài Gòn,22466.999999999996,False,55
+335,3,Lượt đi: Sân bay Tân Sơn Nhất - Bến xe Vũng Tàu,Lượt đi: Sân bay Tân Sơn Nhất - Bến xe Vũng Tàu,72-1,Sân bay Tân Sơn Nhất,BẾN XE VŨNG TÀU,182867.9999999999,True,210
+335,4,Lượt về: Bến xe Vũng Tàu - Sân bay Tân Sơn Nhất,Lượt về: Bến xe Vũng Tàu - Sân bay Tân Sơn Nhất,72-1,BẾN XE VŨNG TÀU,Sân bay Tân Sơn Nhất,184495.0,False,210
+403,1,Lượt đi: Cảng tàu khách Vũng Tàu - Sân bay Tân Sơn Nhất,Sân bay Tân Sơn Nhất,72-2B,Cảng tàu khách Vũng Tàu,Sân bay Tân Sơn Nhất,110165.0,True,190
+403,2,Lượt về: Sân bay Tân Sơn Nhất - Cảng tàu khách Vũng Tàu,Thành phố Vũng Tàu,72-2B,Sân bay Tân Sơn Nhất,Cảng tàu khách Vũng Tàu,110011.99999999999,False,190
+427,1,Cảng tàu khách Vũng Tàu - Sân bay Tân Sơn Nhất,Sân bay Tân Sơn Nhất ,72-2C,Cảng tàu khách Vũng Tàu,Sân bay Tân Sơn Nhất,137358.0,True,225
+427,2,Sân bay Tân Sơn Nhất - Cảng tàu khách Vũng Tàu,Vũng Tàu,72-2C,Sân bay Tân Sơn Nhất,Cảng tàu khách Vũng Tàu,137017.0,False,225
+430,1,Lượt đi: Bến xe Vũng Tàu - Bến xe Bình Châu,Bình Châu,72-4,BẾN XE VŨNG TÀU,Bến xe Bình Châu,79759.0,True,150
+430,2,Lượt về: Bến xe Bình Châu - Bến xe Vũng Tàu,Bến xe Vũng Tàu,72-4,Bến xe Bình Châu,BẾN XE VŨNG TÀU,79954.99999999999,False,150
+113,1,Lượt đi: Chợ Bình Chánh - Bến xe buýt Lê Minh Xuân,Bến xe buýt Lê Minh Xuân,73,Chợ Bình Chánh,Bến xe buýt Lê Minh Xuân,26398.0,True,70
+113,2,Lượt về: Bến xe buýt Lê Minh Xuân - Chợ Bình Chánh,Chợ Bình Chánh,73,Bến xe buýt Lê Minh Xuân,Chợ Bình Chánh,25335.0,False,70
+114,227,Lượt đi: Bến xe An Sương - Bến xe Củ Chi,Bến xe Củ Chi,74,Bến xe An Sương,Bến xe Củ Chi,22379.0,True,45
+114,228,Lượt về: Bến xe Củ Chi - Bến xe An Sương,Bến xe An Sương,74,Bến xe Củ Chi,Bến xe An Sương,22290.999999999996,False,45
+115,231,Lượt đi: Bến xe buýt Sài Gòn - Bến xe buýt Cần Giờ,Cần Giờ,75,Bến xe buýt Sài Gòn,Bến xe buýt Cần Giờ,63186.0,True,140
+115,232,Lượt về: Bến xe buýt Cần Giờ - Bến xe buýt Sài Gòn,Sài Gòn,75,Bến xe buýt Cần Giờ,Bến xe buýt Sài Gòn,63668.00000000001,False,140
+116,1,Lượt đi: Long Phước - Bến xe Miền Đông mới,Bến xe Miền Đông mới,76,Trường Đại học luật TP.HCM - Cơ sở Long Phước,Bến xe Miền Đông mới,22772.0,True,60
+116,2,Lượt về: Bến xe Miền Đông mới - Long Phước,Long Phước,76,Bến xe Miền Đông mới,Trường Đại học luật TP.HCM - Cơ sở Long Phước,24543.000000000004,False,60
+117,235,Lượt đi: Đồng Hòa - Bến xe buýt Cần Giờ,Cần Thạnh,77,Đình Đồng Hòa,Bến xe buýt Cần Giờ,17356.999999999993,True,35
+117,236,Lượt về: Bến xe buýt Cần Giờ - Đồng Hòa,Đồng Hòa,77,Bến xe buýt Cần Giờ,Đình Đồng Hòa,14900.999999999996,False,35
+118,1,Lượt đi: Bến xe buýt Thới An - Bến xe buýt Cầu Lớn,Cầu Lớn,78,Bến xe buýt Thới An,Bến xe buýt Cầu Lớn,19666.999999999993,True,60
+118,2,Lượt về: Bến xe buýt Cầu Lớn - Bến xe buýt Thới An,Bến xe buýt Thới An,78,Bến xe buýt Cầu Lớn,Bến xe buýt Thới An,19325.999999999993,False,60
+119,237,Lượt đi: Bến xe Củ Chi - Bến Dược,Đền Bến Dược,79,Bến xe Củ Chi,Bến Dược,25417.0,True,45
+119,238,Lượt về: Bến Dược - Bến xe Củ Chi,Bến xe Củ Chi,79,Bến Dược,Bến xe Củ Chi,25956.0,False,45
+121,1,Lượt đi: Bến xe buýt Chợ Lớn (Bến A) - Lê Minh Xuân,Lê Minh Xuân,81,Bến xe buýt Chợ Lớn,Lê Minh Xuân - Xã Bình Lợi ,24184.999999999985,True,65
+121,2,Lượt về: Lê Minh Xuân - Bến xe buýt Chợ Lớn (Bến A),Bến xe buýt Chợ Lớn,81,Lê Minh Xuân - Xã Bình Lợi ,Bến xe buýt Chợ Lớn,23742.999999999993,False,65
+124,247,Lượt đi: Bến xe buýt Chợ Lớn (Bến B) - Tân Túc,Tân Túc,84,Bến xe buýt Chợ Lớn - B,Tân Túc,17179.999999999996,True,47
+124,248,Lượt về: Tân Túc - Bến xe buýt Chợ Lớn (Bến B),Bến xe buýt Chợ Lớn,84,Tân Túc,Bến xe buýt Chợ Lớn - B,17328.99999999998,False,47
+125,1,Lượt đi: Bến xe An Sương - Khu Công nghiệp Nhị Xuân,Khu công nghiệp Nhị Xuân,85,Bến xe An Sương,Bến xe buýt Cầu Lớn,14160.0,True,35
+125,2,Lượt về: Khu Công nghiệp Nhị Xuân - Bến xe An Sương,Bến xe An Sương,85,Bến xe buýt Cầu Lớn,Bến xe An Sương,13585.0,False,35
+126,1,Lượt đi: Bến xe buýt Sài Gòn - Đại học Tài Nguyên Môi trường,Nhơn Đức,86,Bến xe buýt Sài Gòn,Đại học Tài Nguyên Môi trường,15895.0,True,62
+126,2,Lượt về: Đại học Tài Nguyên Môi trường - Bến xe buýt Sài Gòn,Bến Thành,86,Đại học Tài Nguyên Môi trường,Bến xe buýt Sài Gòn,16401.0,False,62
+127,253,Lượt đi: Bến xe Củ Chi - Bến xe buýt An Nhơn Tây,An Nhơn Tây,87,Bến xe Củ Chi,Bến xe buýt An Nhơn Tây,20218.0,True,40
+127,254,Lượt về: Bến xe buýt An Nhơn Tây - Bến xe Củ Chi,Bến xe Củ Chi,87,Bến xe buýt An Nhơn Tây,Bến xe Củ Chi,21400.0,False,40
+128,1,Lượt đi: Bến xe buýt Sài Gòn - Trường Đại học luật TP.HCM - Cơ sở Long Phước,Chợ Long Phước,88,Bến xe buýt Sài Gòn,Trường Đại học luật TP.HCM - Cơ sở Long Phước,30480.999999999993,True,75
+128,2,Lượt về: Trường Đại học luật TP.HCM - Cơ sở Long Phước - Bến xe buýt Sài Gòn,Bến Thành,88,Trường Đại học luật TP.HCM - Cơ sở Long Phước,Bến xe buýt Sài Gòn,31885.0,False,75
+129,1,Lượt đi: Đại học Nông Lâm - Bến tàu thủy Hiệp Bình Chánh,Bến tàu Hiệp Bình Chánh,89,BẾN XE BUÝT ĐẠI HỌC NÔNG LÂM,Bến tàu thủy Hiệp Bình Chánh,16999.0,True,55
+129,2,Lượt về: Bến tàu thủy Hiệp Bình Chánh - Đại học Nông Lâm,Đại học Nông Lâm,89,Bến tàu thủy Hiệp Bình Chánh,BẾN XE BUÝT ĐẠI HỌC NÔNG LÂM,17456.0,False,55
+130,261,Lượt đi: Phà Bình Khánh - Bến xe buýt Cần Giờ,Cần Thạnh,90,Bình Khánh,Bến xe buýt Cần Giờ,44404.0,True,75
+130,262,Lượt về: Bến xe buýt Cần Giờ - Phà Bình Khánh,Phà Bình Khánh,90,Bến xe buýt Cần Giờ,Bình Khánh,44264.000000000015,False,75
+131,261,Lượt đi: Bến xe Miền Tây - Chợ nông sản Thủ Đức,Chợ nông sản Thủ Đức,91,Bến xe Miền Tây,Chợ nông sản Thủ Đức,26572.0,True,80
+131,262,Lượt về: Chợ nông sản Thủ Đức - Bến xe Miền Tây,Bến xe Miền Tây,91,Chợ nông sản Thủ Đức,Bến xe Miền Tây,24894.000000000007,False,80
+133,1,Lượt đi: Bến xe buýt Sài Gòn - Bến xe Miền Đông mới,Bến xe Miền Đông mới,93,Bến xe buýt Sài Gòn,Bến xe Miền Đông mới,25994.0,True,80
+133,2,Lượt về: Bến xe Miền Đông mới - Bến xe buýt Sài Gòn,Bến Thành,93,Bến xe Miền Đông mới,Bến xe buýt Sài Gòn,26255.999999999996,False,80
+134,267,Lượt đi: Bến xe buýt Chợ Lớn (Bến A) - Bến xe Củ Chi,Bến xe Củ Chi,94,Bến xe buýt Chợ Lớn,Bến xe Củ Chi,36691.0,True,75
+134,268,Lượt về: Bến xe Củ Chi - Bến xe buýt Chợ Lớn (Bến A),Bến xe buýt Chợ Lớn,94,Bến xe Củ Chi,Bến xe buýt Chợ Lớn,35786.99999999997,False,75
+137,273,Lượt đi: Chợ Thạnh Mỹ Lợi - Bến Xe Buýt ÐH Quốc Gia,Đại học Quốc gia,99,Khu dân cư Thạnh Mỹ Lợi,Bến xe buýt Khu B - Đại học Quốc gia TP.HCM,26706.0,True,75
+137,274,Lượt về: Bến xe buýt ÐH Quốc Gia - Chợ Thạnh Mỹ Lợi,Chợ Thạnh Mỹ Lợi,99,Bến xe buýt Khu B - Đại học Quốc gia TP.HCM,Khu dân cư Thạnh Mỹ Lợi,31877.0,False,75
+340,1,Lượt đi: KDC Vinhome Grandpark  - Bến xe buýt Sài Gòn,Bến xe buýt Sài Gòn,D4,Vinhomes Grandpark,Bến xe buýt Sài Gòn,31379.0,True,80
+340,2,Lượt về: Bến xe buýt Sài Gòn - KDC Vinhome Grandpark ,Vinhomes Grand Park,D4,Bến xe buýt Sài Gòn,Vinhomes Grandpark,30151.0,False,80
+336,1,Lộ trình chính (Trước 16 giờ),Thủ Thiêm,DL01,Bến xe buýt Sài Gòn,Bến xe buýt Sài Gòn,22491.0,True,60
+336,2,Lộ trình (Từ 16 giờ trở đi),Thủ Thiêm,DL01,Bến xe buýt Sài Gòn,Bến xe buýt Sài Gòn,18657.00000000001,True,0
+371,1,Lộ trình (Trước 16 giờ 30),Gia Định,DL02,Bến xe buýt Sài Gòn,Bến xe buýt Sài Gòn,24481.999999999996,True,30
+371,2,Lộ trình (Sau 16 giờ 30),Gia Định,DL02,Bến xe buýt Sài Gòn,Bến xe buýt Sài Gòn,19762.999999999996,True,0
+385,1,Bến xe buýt Sài Gòn - Công viên 23 tháng 9 - Chợ Lớn,Chợ Lớn,DL03,Bến xe buýt Sài Gòn,Bến xe buýt Sài Gòn,18370.0,True,180
+386,1,Lộ trình (Không cấm Nguyễn Huệ),Chợ Lớn,DL04,Bến xe buýt Sài Gòn,Bến xe buýt Sài Gòn,20063.0,True,80
+406,1,Lộ trình (Không cấm Nguyễn Huệ trước 17 giờ),Tân Định,DL05,Bến xe buýt Sài Gòn,Bến xe buýt Sài Gòn,23929.000000000004,True,95
+406,2,Lộ trình (Không cấm Nguyễn Huệ sau 17 giờ),Tân Định,DL05,Bến xe buýt Sài Gòn,Bến xe buýt Sài Gòn,23857.000000000004,True,0
+433,1,Bến xe buýt Sài Gòn - Bình Trưng ,Bình Trưng ,DL06,Bến xe buýt Sài Gòn,Bến xe buýt Sài Gòn,29176.000000000004,True,110
+303,1,Lượt đi: Hà Quang Vóc - Trưởng THCS Bình Khánh,Trường THCS Bình Khánh,HS-01,Hà Quang Vóc,Trường THCS Bình Khánh,4141.0,True,7
+303,2,Lượt về: Trường THCS Bình Khánh - Hà Quang Vóc,Hà Quang Vóc,HS-01,Trường THCS Bình Khánh,Hà Quang Vóc,4089.0,False,7
+304,1,Lượt đi: Bà Xán - Trường THCS Bình Khánh,Trường THCS Bình Khánh,HS-02,Bà Xán,Trường THCS Bình Khánh,7391.0,True,9
+304,2,Lượt về: Trường THCS Bình Khánh - Bà Xán,Bà Xán,HS-02,Trường THCS Bình Khánh,Bà Xán,7400.0,False,12
+387,1,Lượt đi: Trần Quang Quờn (Khu dân cư kho lúa) - Trường THCS Bình Khánh,Trường THCS Bình Khánh,HS-03,Trần Quang Quờn (Khu dân cư kho lúa),Trường THCS Bình Khánh,1483.0,True,5
+387,2,Lượt về: Trường THCS Bình Khánh - Đường Trần Quang Quờn (Khu dân cư kho lúa),Đường Trần Quang Quờn (Khu dân cư kho lúa),HS-03,Trường THCS Bình Khánh,Trần Quang Quờn (Khu dân cư kho lúa),1748.0,False,5
+302,1,Lượt đi: Rừng Sác (Bình Khánh) - Trường THCS Bình Khánh,Trường THCS Bình Khánh,HS-04,Rừng Sác (Bình Khánh),Trường THCS Bình Khánh,2714.0,True,5
+302,2,Lượt về: Trường THCS Bình Khánh - Rừng Sác (Bình Khánh),Rừng Sác (Bình Khánh),HS-04,Trường THCS Bình Khánh,Rừng Sác (Bình Khánh),2948.0,False,5
+388,1,Lượt đi: Hà Quang Vóc - Trường THPT Bình Khánh,Trường THPT Bình Khánh,HS-05,Hà Quang Vóc,Trường THPT Bình Khánh,3976.0,True,8
+388,2,Lượt về: Trường THPT Bình Khánh - Hà Quang Vóc,Hà Quang Vóc,HS-05,Trường THPT Bình Khánh,Hà Quang Vóc,3939.0,False,8
+389,1,Lượt đi: Bà Xán - Trường THPT Bình Khánh,Trường THPT Bình Khánh,HS-06,Bà Xán,Trường THPT Bình Khánh,7234.0,True,11
+389,2,Lượt về: Trường THPT Bình Khánh - Bà Xán,Bà Xán,HS-06,Trường THPT Bình Khánh,Bà Xán,7234.0,False,13
+390,1,Lượt đi: Rừng Sác (Bình Khánh) - Trường THPT Bình Khánh,Trường THPT Bình Khánh,HS-07,Rừng Sác (Bình Khánh),Trường THPT Bình Khánh,2785.0,True,5
+390,2,Lượt về: Trường THPT Bình Khánh - Rừng Sác (Bình Khánh),Đường Rừng Sác (Bình Khánh),HS-07,Trường THPT Bình Khánh,Rừng Sác (Bình Khánh),2804.0,False,5
+384,1,Lượt đi: Bến Thành - Bến xe Suối Tiên,Suối Tiên,MRT1,Ga Bến Thành,Ga Bến xe Suối Tiên,18894.0,True,29
+384,2,Lượt về: Bến xe Suối Tiên - Bến Thành,Bến Thành,MRT1,Ga Bến xe Suối Tiên,Ga Bến Thành,18890.0,False,29
+337,1,Lượt đi: Ga tàu thuỷ Bạch Đằng - Ga tàu thuỷ Linh Đông,Linh Đông,SWB1,Ga tàu thuỷ Bạch Đằng,Ga tàu thuỷ Linh Đông,11680.000000000002,True,52
+337,2,Lượt về: Ga tàu thuỷ Linh Đông - Ga tàu thuỷ Bạch Đằng,Bạch Đằng,SWB1,Ga tàu thuỷ Linh Đông,Ga tàu thuỷ Bạch Đằng,11785.0,False,52

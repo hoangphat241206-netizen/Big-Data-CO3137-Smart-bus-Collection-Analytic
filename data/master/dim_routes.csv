@@ -1,0 +1,182 @@
+﻿RouteId,RouteNo,RouteName
+1,01,Ga Ba Son - Bến xe buýt Chợ Lớn
+3,03,Bến Thành - Thạnh Xuân
+4,04,Bến Thành - Cộng Hòa - Bến xe An Sương
+5,05,Bến xe buýt Chợ Lớn - Bến xe Biên Hòa
+6,06,Bến xe buýt Chợ Lớn - Đại học Nông Lâm
+7,07,Bến xe buýt Chợ Lớn - Gò Vấp
+8,08,Bến xe buýt Quận 8 - Đại học Quốc gia
+438,08_TC,Bến xe buýt Quận 8 - Đại học Quốc gia (TC)
+9,09,Bến xe buýt Chợ Lớn - Bình Chánh - Hưng Long
+10,10,Đại học Quốc Gia - Bến xe Miền Tây
+11,100,Bến xe Củ Chi - Cầu Tân Thái
+12,101,Bến xe buýt Chợ Lớn - Chợ Tân Nhựt
+13,102,Bến xe buýt Sài Gòn - Nguyễn Văn Linh - Bến xe Miền Tây
+14,103,Bến xe buýt Chợ Lớn - Bến xe Ngã tư Ga
+15,104,Bến xe An Sương - Bến xe buýt Văn Thánh
+16,107,Bến xe Củ Chi - Bố Heo
+199,109,Bến xe buýt Sài Gòn - Sân bay Tân Sơn Nhất
+18,110,Hiệp Phước - Phước Lộc
+20,122,Bến xe An Sương - Tân Quy
+23,126,Bến xe Củ Chi - Bình Mỹ
+178,127,An Thới Đông - Ngã ba Bà Xán
+179,128,Tân Điền - An Nghĩa
+24,13,Bến xe buýt Sài Gòn - Bến xe Củ Chi
+25,139,Bến xe Miền Tây - Khu Tái Định Cư Phú Mỹ
+26,14,Bến xe Miền Đông - Bến xe Miền Tây
+27,140,Bến xe buýt Sài Gòn - Phạm Thế Hiển - Khu dân cư Phú Lợi
+28,141,Khu du lịch BCR - Long Trường - Khu chế xuất Linh Trung II
+30,145,Bến xe buýt Chợ Lớn - Chợ Hiệp Thành
+31,146,Bến xe Miền Đông - Chợ Hiệp Thành
+32,148,Bến xe Miền Tây - Gò Vấp
+34,15,Chợ Phú Định - Đầm Sen
+35,150,Bến xe buýt Chợ Lớn - Bến xe Miền Đông mới
+36,151,Bến xe Miền Tây - Bến xe An Sương
+37,152,Khu dân cư Trung Sơn - Bến Thành - Sân bay Tân Sơn Nhất
+375,153,Bến tàu thủy Bình An - Đường Liên Phường
+356,154,Trường Đại học Quản lý và Công nghệ -  Masteri An Phú
+345,155,Ga Bến Thành (Cổng 1) - Bến Vân Đồn - Ga Nhà hát Thành phố
+347,156D,Ga Bến Thành - Ga Hòa Hưng - Bệnh viện Mắt TP.HCM
+349,156V,Ga Bến Thành - Đại học Sài Gòn Cơ sở 3 - Ga Hòa Hưng
+373,157,Bến xe buýt Văn Thánh -  Khu dân cư Thạnh Mỹ Lợi
+372,158,Bến xe buýt Văn Thánh - Cư xá Thanh Đa
+344,159,Ga Văn Thánh - Điện Biên Phủ - Ga Tân Cảng
+38,16,Bến xe buýt Chợ Lớn - Bến xe buýt Tân Phú
+365,160,Ga Văn Thánh - Vinhomes Central Park 
+364,161,Bến xe buýt Văn Thánh – Bến xe Ngã tư Ga
+362,162,Ga Thủ Đức - Chung cư Man Thiện - Ga Bình Thái
+393,163D,Ga Bình Thái - Trường Trung học cơ sở Phước Bình - Cao đẳng Công Thương
+394,163V,Ga Bình Thái - Cao đẳng Công Thương - Trường Trung học cơ sở Phước Bình
+395,164D,Đại học Nông Lâm - Ga Metro Khu Công nghệ cao - Chung cư Topaz
+396,164V,Đại học Nông Lâm - Chung cư Topaz - Ga Metro Khu Công nghệ cao
+359,165,Đại học Nông Lâm - Khu Công nghệ cao
+376,166,Đại học Quốc Gia - Suối Tiên
+350,167D,Đại học Hutech - Ga Khu công nghệ cao - Đại học Kinh tế Luật - Khu Chế xuất Linh Trung 1
+353,167V,Đại học Hutech - Đại học Kinh tế Luật - Khu chế xuất linh trung 1 - Ga Khu công nghệ cao
+355,168D,Đại học Ngân Hàng - Ga Thủ Đức - Nhà Thiếu nhi Thành phố Thủ Đức
+367,168V,Đại học Ngân hàng - Nhà Thiếu nhi Thành phố Thủ Đức - Ga Thủ Đức
+368,169D,Ga Metro Bình Thái - Vincom Thủ Đức - Cảng Phúc Long
+369,169V,Ga Metro Bình Thái - Cảng Phúc Long - Vincom Thủ Đức
+426,170,Bến xe buýt khu A - Bến xe buýt khu B
+405,171,Bến xe Phú Chánh - Trung tâm hành chính Bình Dương - Bến Thành
+404,172,Bến xe Vũng Tàu - Trung tâm hành chính Bà Rịa Vũng Tàu -  Bến Thành
+421,173,Trung tâm Côn Đảo - Cỏ Ống
+435,179,Tuyến nội khu Vinhomes Grand Park
+40,18,Bến Thành - Chợ Hiệp Thành
+436,180,Vinhomes Grand Park - Trung tâm thành phố
+41,19,Bến Thành - Khu chế xuất Linh Trung - Đại học Quốc gia
+42,20,Bến Thành - Nhà Bè
+43,22,Bến xe buýt Quận 8 - Bến xe buýt Lê Minh Xuân
+44,23,Bến xe buýt Chợ Lớn - Ngã ba Giồng - Cầu Lớn
+45,24,Bến xe Miền Đông - Hóc Môn
+46,25,Bến Xe buýt Quận 8 - Khu dân cư Vĩnh Lộc A
+48,27,Bến xe buýt Sài Gòn - Âu Cơ - Bến xe An Sương
+49,28,Bến xe buýt Sài Gòn - Chợ Xuân Thới Thượng
+50,29,Phà Cát Lái - Chợ nông sản Thủ Đức
+51,30,Chợ Tân Hương - Bến xe buýt Văn Thánh
+52,31,Đại Học Tôn Đức Thắng - Bến Thành - Đại học Văn Lang
+53,32,Bến xe Miền Tây - Bến xe Ngã tư Ga
+54,33,Bến xe An Sương - Suối Tiên - Đại học Quốc gia
+55,34,Bến xe buýt Sài Gòn - Bến xe buýt Quận 8
+57,36,Bến Thành - Thới An
+59,38,Khu dân cư Tân Quy - Bến Thành - Đầm Sen
+60,39,Bến Thành - Võ Văn Kiệt - Bến xe Miền Tây
+62,41,Bến xe Miền Tây - Ngã tư Bốn Xã - Bến xe An Sương
+64,43,Bến xe Miền Đông - Trường Đại học Quản lý và Công nghệ
+65,44,Cảng Quận 4 - Bình Quới
+66,45,Đại học Kinh tế - Bến Thành - Bến xe Miền Đông
+67,46,Công viên Tôn Thất Thuyết - Bến Mễ Cốc
+68,47,Bến xe buýt Chợ Lớn - Quốc lộ 50 - Hưng Long
+69,48,Bến xe buýt Tân Phú - Chợ Hiệp Thành
+70,50,Đại học Bách khoa - Đại học Quốc gia
+72,52,Bến Thành - Đại học Quốc gia
+73,53,Lê Hồng Phong - Đại học Quốc gia
+75,55,Công viên phần mềm Quang Trung - Bến xe buýt Văn Thánh
+76,56,Bến xe buýt Chợ Lớn - Bến xe Miền Đông mới
+77,57,Chợ Phước Bình - Trường Trung học Phổ thông Hiệp Bình
+78,58,Bến xe Ngã tư Ga - Khu công nghiệp Đông Nam
+79,59,Bến xe buýt Quận 8 - Bến xe Ngã tư Ga
+81,60-1,Bến xe Miền Tây - Bến xe Biên Hòa
+422,60-15,Thủ Dầu Một - Đồng Xoài
+423,60-18,Khu du lịch Đại Nam - Khu du lịch sinh thái Vườn Xoài
+215,60-2,Đại học Nông Lâm - Bến xe Phú Túc
+82,60-3,Bến xe Miền Đông (cũ) - Khu Công nghiệp Nhơn Trạch
+381,60-5,Bến xe buýt Đại học Quốc Gia – Bến xe Biên Hòa
+382,60-7,Bến xe Miền Đông mới - Bến xe Biên Hòa
+84,61,Bến xe buýt Chợ Lớn - Bến xe buýt Lê Minh Xuân
+407,61-2,Thủ Dầu Một - Mỹ Phước
+86,61-3,Thủ Dầu Một - Bến xe An Sương
+409,61-37,Becamex Tower - Huỳnh Văn Lũy - Văn phòng công ty xe buýt Becamex Tokyu
+410,61-38,Becamex Tower - Huỳnh Văn Lũy - Trường Ngô Thời Nhiệm
+411,61-39,Becamex Tower - Khu công nghiệp VSIP 2 - Nhà ở An sinh xã hội Hòa Lợi
+419,61-4,Thủ Dầu Một - Thanh Tuyền - Dầu Tiếng
+412,61-51,Becamex Tower - Thành phố mới Bình Dương - Nhà ở an sinh xã hội Định Hoà
+413,61-52,Becamex Tower - Hikari - Văn phòng công ty xe buýt Becamex Tokyu
+414,61-53,Becamex Tower - Trường Ngô Thời Nhiệm
+415,61-55,Becamex Tower - Đại học Quốc Tế Miền Đông
+416,61-67,Hikari - Sora Gardens - Nhà ở an sinh xã hội Định Hòa
+417,61-68,Hikari - Chợ Phú Chánh - Nhà ở an sinh xã hội Hòa Lợi
+418,61-70,Thành phố mới - Thành phố Bến Cát
+420,61-73,Thành phố mới - Thành phố Tân Uyên
+348,61-77,Thành phố mới - Thành phố Dĩ An - Bến xe Miền Đông mới
+90,61-8,Thủ Dầu Một - Bến xe Miền Đông
+346,61-9,Thủ Dầu Một - Suối Tiên - Bến xe Miền Đông Mới
+91,62,Bến xe buýt Quận 8 - Thới An
+204,62-1,Bến xe buýt Chợ Lớn  - Bến xe Tân Trụ
+92,62-10,Bến xe buýt Chợ Lớn - Thanh Vĩnh Đông
+93,62-11,Bến xe buýt Quận 8 - Tân Tập
+94,62-2,Bến xe buýt Chợ Lớn - Ngã ba Tân Lân
+97,62-5,Bến xe An Sương - Bến xe Hậu Nghĩa
+98,62-7,Bến xe buýt Chợ Lớn - Bến xe Đức Huệ
+99,62-8,Bến xe buýt Chợ Lớn - Bến xe Tân An
+100,62-9,Bến xe buýt Quận 8 - Thị xã Gò Công
+380,63-1,Bến xe buýt Tân Phú - Bến xe Tiền Giang
+101,64,Bến xe Miền Đông - Đầm Sen
+102,65,Bến Thành - Cách Mạng Tháng Tám - Bến xe An Sương
+383,67,Bến xe Miền Đông (cũ) - Bến xe Miền Đông (mới)
+104,68,Bến xe buýt Chợ Lớn - Đại học Tài Chính - Marketing
+105,69,Bến xe buýt Sài Gòn - Khu dân cư Vĩnh Lộc
+106,70,Tân Quy - Bến Súc
+107,70-1, Bến xe Củ Chi - Bến xe Tây Ninh
+108,70-2,Bến xe Củ Chi - Tòa Thánh - Khu du lịch Núi Bà Đen
+111,71,Bến xe An Sương - Phật Cô Đơn
+112,72,Bến xe buýt Sài Gòn - Hiệp Phước
+335,72-1,Sân bay Tân Sơn Nhất – Đường cao tốc – Bến xe Vũng Tàu
+403,72-2B,Thành phố Vũng Tàu - Sân bay Tân Sơn Nhất
+427,72-2C,Vũng Tàu - Công viên Lê Văn Tám - Sân bay Tân Sơn Nhất 
+430,72-4,Bến xe Vũng Tàu - Bình Châu
+113,73,Chợ Bình Chánh - Bến xe buýt Lê Minh Xuân
+114,74,Bến xe An Sương - Bến xe Củ Chi
+115,75,Sài Gòn - Cần Giờ
+116,76,Long Phước - Bến xe Miền Đông mới
+117,77,Đồng Hòa - Cần Thạnh
+118,78,Bến xe buýt Thới An - Ngã ba Giồng - Cầu Lớn
+119,79,Bến xe Củ Chi - Đền Bến Dược
+121,81,Bến xe buýt Chợ Lớn - Lê Minh Xuân
+124,84,Bến xe buýt Chợ Lớn - Tân Túc
+125,85,Bến xe An Sương - Khu công nghiệp Nhị Xuân
+126,86,Bến Thành - Đại học Tôn Đức Thắng - Nhơn Đức
+127,87,Bến xe Củ Chi - An Nhơn Tây
+128,88,Bến Thành - Chợ Long Phước
+129,89,Đại học Nông Lâm - Bến tàu Hiệp Bình Chánh
+130,90,Phà Bình Khánh - Cần Thạnh
+131,91,Bến xe Miền Tây - Chợ nông sản Thủ Đức
+133,93,Bến Thành - Bến xe Miền Đông mới
+134,94,Bến xe buýt Chợ Lớn - Bến xe Củ Chi
+137,99,Chợ Thạnh Mỹ Lợi - Đại học Quốc gia
+340,D4,Vinhomes Grand Park - Bến xe buýt Sài Gòn
+336,DL01,Bến xe buýt Sài Gòn - Thủ Thiêm
+371,DL02,Bến xe buýt Sài Gòn - Gia Định
+385,DL03,Bến xe buýt Sài Gòn - Công viên 23 tháng 9 - Chợ Lớn
+386,DL04,Sài Gòn - Bến Thành - Chợ Lớn
+406,DL05,Bến xe buýt Sài Gòn - Tân Định
+433,DL06,Bến xe buýt Sài Gòn - Bình Trưng 
+303,HS-01,Hà Quang Vóc - Trường THCS Bình Khánh
+304,HS-02,Bà Xán - Trường THCS Bình Khánh
+387,HS-03,Đường Trần Quang Quờn (Khu dân cư kho lúa) - Trường THCS Bình Khánh
+302,HS-04,Rừng Sác (Bình Khánh) - Trường THCS Bình Khánh
+388,HS-05,Hà Quang Vóc - Trường THPT Bình Khánh
+389,HS-06,Bà Xán - Trường THPT Bình Khánh
+390,HS-07,Đường Rừng Sác (Bình Khánh) - Trường THPT Bình Khánh
+384,MRT1,Bến Thành - Suối Tiên
+337,SWB1,Bạch Đằng - Linh Đông
