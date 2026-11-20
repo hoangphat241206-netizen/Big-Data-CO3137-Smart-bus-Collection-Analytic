@@ -1,0 +1,32 @@
+# Ingestion & CLI (Phát)
+requests>=2.31.0
+pandas>=2.0.0
+click>=8.1.0
+python-dotenv>=1.0.0
+
+# Messaging & Streaming (Phát & Nhật)
+kafka-python-ng>=2.2.2
+
+# Object Storage (MinIO S3) (Phát & Nhật)
+minio>=7.2.0
+
+# Big Data Processing (Nhật)
+pyspark>=3.5.0
+
+# Machine Learning & Data Science (Nguyên)
+numpy>=1.24.0
+scipy>=1.10.0
+scikit-learn>=1.3.0
+lightgbm>=4.1.0
+joblib>=1.3.0
+pyarrow>=14.0.0
+
+# Database Access & Backend API (Phát & Minh)
+psycopg2-binary>=2.9.9
+sqlalchemy>=2.0.0
+fastapi>=0.109.0
+uvicorn>=0.27.0
+pydantic>=2.5.0
+
+# Testing
+pytest>=7.4.0

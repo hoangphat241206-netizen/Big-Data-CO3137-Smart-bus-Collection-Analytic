@@ -1,0 +1,36 @@
+# Python Cache & Bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environments
+.venv/
+venv/
+env/
+ENV/
+
+# Sensitive Information
+.env
+
+# Large Data & History Files (Keep master metadata, ignore huge batch history)
+data/history/*.csv
+data/history/*.parquet
+data/history/*.gz
+!data/history/.gitkeep
+
+# IDE & OS Files
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+#md
+*.md
+!README.md
