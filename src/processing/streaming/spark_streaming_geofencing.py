@@ -247,6 +247,10 @@ def run_streaming_pipeline(
   speed_path = config.layer_path("silver", "route_speed_window")
   dim_stops = load_dim_stops(spark)
 
+  # Query B đọc live_gps như một stream file nên thư mục phải tồn tại ngay từ đầu,
+  # kể cả khi Query A chưa kịp ghi batch nào -> tạo sẵn bằng DataFrame rỗng đúng schema.
+  spark.createDataFrame([], LIVE_GPS_SCHEMA).write.mode("append").parquet(live_gps_path)
+
   if source == "kafka":
     raw = (
         spark.readStream.format("kafka")
