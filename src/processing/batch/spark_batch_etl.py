@@ -15,6 +15,7 @@ Chạy:
 
 import argparse
 import os
+import time
 
 from pyspark.sql import DataFrame, functions as F
 
@@ -79,6 +80,7 @@ def run_batch_etl(input_path=None, output_path=None):
     output_path = config.layer_path("silver", "fact_bus_gps")
 
   spark = config.get_spark_session("SmartBus-BatchETL")
+  t0 = time.perf_counter()
 
   # mode=DROPMALFORMED: bỏ dòng CSV hỏng cấu trúc; dòng sai giá trị do clean_gps xử lý
   raw = (
@@ -98,11 +100,14 @@ def run_batch_etl(input_path=None, output_path=None):
       .partitionBy("date", "route_id")
       .parquet(output_path)
   )
+  etl_seconds = time.perf_counter() - t0
   print(f"[✓] Đã ghi Silver Parquet tại: {output_path}")
 
   # Thống kê chất lượng (đọc lại Parquet đã ghi, rẻ hơn count trên raw)
   written = spark.read.parquet(output_path).count()
   print(f"[✓] Silver có {written:,} bản ghi sạch.")
+  print(f"[METRIC] etl_seconds={etl_seconds:.3f}")
+  print(f"[METRIC] rows_out={written}")
   spark.stop()
 
 

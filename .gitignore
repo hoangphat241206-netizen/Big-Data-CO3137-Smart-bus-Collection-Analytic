@@ -42,3 +42,4 @@ data/checkpoints/
 data/stream_in/
 spark-warehouse/
 metastore_db/
+data/bench_tmp/

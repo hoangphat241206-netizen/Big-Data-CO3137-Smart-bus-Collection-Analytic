@@ -20,12 +20,23 @@ Chạy:
 
 import argparse
 import os
+import time
 
 from pyspark.sql import DataFrame, Window, functions as F
+from pyspark.sql.functions import broadcast as _spark_broadcast
 
 from src.processing import config
 
 PING_INTERVAL_SECONDS = 5  # khớp bus_gps_simulator.PING_INTERVAL_SECONDS
+
+# Núm vặn cho benchmark (mặc định = cấu hình tối ưu đang dùng)
+USE_BROADCAST = os.getenv("USE_BROADCAST", "1") == "1"   # 0 = tắt broadcast hint
+CACHE_SILVER = os.getenv("CACHE_SILVER", "0") == "1"      # 1 = persist Silver (đọc 2 lần)
+
+
+def _bc(df):
+  """Broadcast dim nhỏ khi USE_BROADCAST=1; ngược lại để Spark tự chọn (sort-merge)."""
+  return _spark_broadcast(df) if USE_BROADCAST else df
 
 
 # --------------------------------------------------------------------------
@@ -127,7 +138,7 @@ def build_passenger_features(visits: DataFrame, dim_stops: DataFrame) -> DataFra
       F.count("*").alias("n_visits"),
   )
   feats = agg.join(
-      F.broadcast(dim_stops.select(
+      _bc(dim_stops.select(
           "stop_id", "route_id", "route_var_id",
           "stop_order", "stop_type", "zone", "route_count",
       )),
@@ -203,8 +214,8 @@ def build_segment_travel_time(
       F.col("stop_lng").alias("to_lng"),
   )
   seg = (
-      seg.join(F.broadcast(src), ["stop_id", "route_id", "route_var_id"], "left")
-      .join(F.broadcast(dst), ["next_stop_id", "route_id", "route_var_id"], "left")
+      seg.join(_bc(src), ["stop_id", "route_id", "route_var_id"], "left")
+      .join(_bc(dst), ["next_stop_id", "route_id", "route_var_id"], "left")
   )
 
   return (
@@ -241,20 +252,30 @@ def create_feature_store(silver_path=None, gold_dir=None, visits_path=None):
 
   spark = config.get_spark_session("SmartBus-FeatureStore")
   silver = spark.read.parquet(silver_path)
+  if CACHE_SILVER:
+    silver = silver.persist()
   dim_stops = load_dim_stops(spark)
 
   # Lưu stop_visits ra Silver: dùng lại cho cả Gold 1 và 2, và để debug
+  t = time.perf_counter()
   visits = build_stop_visits(silver)
   visits.repartition("date").write.mode("overwrite").partitionBy("date").parquet(visits_path)
   visits = spark.read.parquet(visits_path)
-  print(f"[✓] stop_visits: {visits.count():,} lần dừng trạm -> {visits_path}")
+  n_visits = visits.count()
+  print(f"[✓] stop_visits: {n_visits:,} lần dừng trạm -> {visits_path}")
+  print(f"[METRIC] visits_seconds={time.perf_counter() - t:.3f}")
+  print(f"[METRIC] visits_rows={n_visits}")
 
   p_path = f"{gold_dir}/gold_stop_passenger_features"
+  t = time.perf_counter()
   build_passenger_features(visits, dim_stops).write.mode("overwrite").parquet(p_path)
+  print(f"[METRIC] gold_passenger_seconds={time.perf_counter() - t:.3f}")
   print(f"[✓] Gold passenger features -> {p_path}")
 
   s_path = f"{gold_dir}/gold_segment_travel_time"
+  t = time.perf_counter()
   build_segment_travel_time(silver, visits, dim_stops).write.mode("overwrite").parquet(s_path)
+  print(f"[METRIC] gold_segment_seconds={time.perf_counter() - t:.3f}")
   print(f"[✓] Gold segment travel time -> {s_path}")
 
   spark.stop()

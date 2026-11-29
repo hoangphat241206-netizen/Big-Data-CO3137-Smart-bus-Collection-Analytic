@@ -18,7 +18,9 @@ Test offline:   python -m src.processing.streaming.spark_streaming_geofencing \
 """
 
 import argparse
+import json
 import os
+import time
 
 from pyspark.sql import DataFrame, Window, functions as F
 from pyspark.sql.types import (
@@ -220,15 +222,34 @@ def upsert_live_bus_status(batch_df: DataFrame):
 
 
 def make_batch_handler(dim_stops, live_gps_path, write_postgres):
+  # Nếu đặt STREAM_METRICS_FILE: ghi 1 dòng JSON/micro-batch để đo throughput & độ trễ.
+  metrics_file = os.getenv("STREAM_METRICS_FILE")
+
   def handle(batch_df, batch_id):
     if batch_df.rdd.isEmpty():
       return
+    t0 = time.perf_counter()
     batch_df = batch_df.persist()
+    n_rows = batch_df.count()
+    # Độ trễ chờ: từ lúc sự kiện sinh ra (timestamp) đến lúc micro-batch bắt đầu xử lý
+    wait = batch_df.agg(
+        F.avg(F.unix_timestamp(F.current_timestamp()) - F.unix_timestamp("timestamp")).alias("avg_w"),
+        F.max(F.unix_timestamp(F.current_timestamp()) - F.unix_timestamp("timestamp")).alias("max_w"),
+    ).first()
     enriched = enrich_geofence(batch_df, dim_stops)
     enriched.write.mode("append").parquet(live_gps_path)       # Sink 2: Silver
     if write_postgres:
       upsert_live_bus_status(batch_df)                          # Sink 1: Postgres
-    print(f"[batch {batch_id}] đã xử lý {batch_df.count():,} ping")
+    seconds = time.perf_counter() - t0
+    print(f"[batch {batch_id}] {n_rows:,} ping trong {seconds:.2f}s")
+    if metrics_file:
+      os.makedirs(os.path.dirname(metrics_file) or ".", exist_ok=True)
+      with open(metrics_file, "a") as f:
+        f.write(json.dumps({
+            "ts_epoch": time.time(), "batch_id": batch_id, "rows": n_rows,
+            "process_seconds": seconds,
+            "avg_wait_s": float(wait["avg_w"] or 0), "max_wait_s": float(wait["max_w"] or 0),
+        }) + "\n")
     batch_df.unpersist()
   return handle
 

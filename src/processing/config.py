@@ -89,18 +89,26 @@ def get_spark_session(
   if with_postgres:
     packages += SPARK_PACKAGES_PG
 
+  # Cho phép benchmark ghi đè cấu hình bằng biến môi trường (không cần sửa code)
+  shuffle_partitions = int(os.getenv("SPARK_SHUFFLE_PARTITIONS") or shuffle_partitions or 64)
+  bc_mb = int(os.getenv("SPARK_BROADCAST_THRESHOLD_MB", "20"))
+  bc_threshold = "-1" if bc_mb < 0 else str(bc_mb * 1024 * 1024)
+  compression = os.getenv("PARQUET_COMPRESSION", "snappy")
+
   builder = (
       SparkSession.builder.appName(app_name)
       .master(SPARK_MASTER)
       .config("spark.sql.session.timeZone", "Asia/Ho_Chi_Minh")
-      .config("spark.sql.shuffle.partitions", str(shuffle_partitions or 64))
+      .config("spark.sql.shuffle.partitions", str(shuffle_partitions))
       .config("spark.sql.adaptive.enabled", "true")
       .config("spark.sql.adaptive.coalescePartitions.enabled", "true")
-      .config("spark.sql.parquet.compression.codec", "snappy")
+      .config("spark.sql.parquet.compression.codec", compression)
       # Chỉ ghi đè đúng partition được sinh ra, không xóa cả bảng
       .config("spark.sql.sources.partitionOverwriteMode", "dynamic")
-      .config("spark.sql.autoBroadcastJoinThreshold", str(20 * 1024 * 1024))
+      .config("spark.sql.autoBroadcastJoinThreshold", bc_threshold)
   )
+  if os.getenv("SPARK_DRIVER_MEMORY"):
+    builder = builder.config("spark.driver.memory", os.environ["SPARK_DRIVER_MEMORY"])
   if packages:
     builder = builder.config("spark.jars.packages", ",".join(packages))
 
