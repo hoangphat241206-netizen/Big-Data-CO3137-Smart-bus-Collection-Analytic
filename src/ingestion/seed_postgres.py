@@ -55,7 +55,7 @@ def seed_table(engine, csv_path, table_name, truncate_first=True):
         conn,
         if_exists="append",
         index=False,
-        chunksize=5000,
+        chunksize=max(1, 60000 // len(df.columns)),  # PostgreSQL giới hạn 65.535 tham số/câu lệnh
         method="multi",
     )
   print(f"[✓] Nạp thành công {len(df):,} bản ghi vào '{table_name}'.\n")
