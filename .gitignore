@@ -34,3 +34,11 @@ desktop.ini
 #md
 *.md
 !README.md
+!frontend/README.md
+!docs/*.md
+# Spark local lake / checkpoints / dữ liệu thử
+data/lake/
+data/checkpoints/
+data/stream_in/
+spark-warehouse/
+metastore_db/

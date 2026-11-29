@@ -24,3 +24,18 @@ python src/ingestion/bronze_ingestor.py
 ```bash
 python src/ingestion/seed_postgres.py
 ```
+# 6/ Spark: Batch ETL (Bronze -> Silver) và Gold Feature Store
+```bash
+python -m src.processing.batch.spark_batch_etl
+python -m src.processing.batch.create_feature_store
+```
+Chạy không cần MinIO (ghi vào `data/lake/`): thêm biến môi trường `STORAGE_MODE=local`.
+
+# 7/ Spark Structured Streaming (Kafka -> geofencing -> Postgres + Silver)
+```bash
+python -m src.processing.streaming.spark_streaming_geofencing
+```
+Test offline với thư mục JSON thay Kafka:
+`... --source json_dir --input-dir <dir> --once --no-postgres`
+
+Chi tiết schema từng tầng: xem `docs/medallion_schema.md`.
