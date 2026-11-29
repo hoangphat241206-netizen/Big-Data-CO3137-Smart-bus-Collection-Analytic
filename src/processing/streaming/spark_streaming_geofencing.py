@@ -255,7 +255,8 @@ def make_batch_handler(dim_stops, live_gps_path, write_postgres):
 
 
 def run_streaming_pipeline(
-    source="kafka", input_dir=None, once=False, write_postgres=True, checkpoint_dir=None
+    source="kafka", input_dir=None, once=False, write_postgres=True, checkpoint_dir=None,
+    enable_window=True,
 ):
   """Hàm chính khởi chạy luồng PySpark Structured Streaming."""
   print("[*] Đang khởi chạy luồng Spark Streaming Geofencing...")
@@ -298,6 +299,11 @@ def run_streaming_pipeline(
 
   if once:
     qa.awaitTermination()   # Query A phải ghi xong live_gps trước khi B đọc
+
+  if not enable_window:   # chỉ chạy Query A (dùng khi đo thông lượng pipeline chính)
+    qa.awaitTermination()
+    spark.stop()
+    return
 
   # ---- Query B: sliding window 5 phút / trượt 1 phút trên đoạn tuyến ----
   live = spark.readStream.schema(LIVE_GPS_SCHEMA).parquet(live_gps_path)
@@ -342,7 +348,10 @@ if __name__ == "__main__":
   parser.add_argument("--once", action="store_true", help="Chạy hết dữ liệu hiện có rồi dừng")
   parser.add_argument("--no-postgres", action="store_true")
   parser.add_argument("--checkpoint-dir", default=None)
+  parser.add_argument("--no-window", action="store_true",
+                      help="Tắt Query B (sliding window), chỉ chạy geofencing + sink")
   args = parser.parse_args()
   run_streaming_pipeline(
-      args.source, args.input_dir, args.once, not args.no_postgres, args.checkpoint_dir
+      args.source, args.input_dir, args.once, not args.no_postgres, args.checkpoint_dir,
+      enable_window=not args.no_window,
   )
