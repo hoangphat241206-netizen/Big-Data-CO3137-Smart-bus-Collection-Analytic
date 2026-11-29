@@ -1,0 +1,6 @@
+{
+  "cpu_count": 16,
+  "ram_gb": 15.3,
+  "python": "3.12.16",
+  "spark_driver_memory": "6g"
+}
