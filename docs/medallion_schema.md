@@ -61,5 +61,11 @@ Nhãn: **`travel_seconds`** = giờ đến B − giờ rời A.
 `boarding_at_from, alighting_at_from, passenger_load`, `avg_speed_kmh, min_speed_kmh, congested_ratio`
 (các ping đang chạy giữa 2 trạm), `from_stop_type, zone, hour, day_of_week, is_rush_hour`.
 
+### Thuộc tính tuyến (có trong cả hai bảng Gold)
+Join (broadcast) từ `dim_routes` và `dim_route_vars` theo khóa `(route_id, route_var_id)`:
+`route_no` (chuỗi, giữ số 0 đứng đầu như `01`), `route_name`, `is_outbound` (1 = lượt đi, 0 = lượt về),
+`route_var_distance_m` (chiều dài biến thể, mét), `route_var_running_time_min` (thời gian chạy theo kế hoạch, phút),
+`start_stop_name`, `end_stop_name`.
+
 ## Quy ước chạy
 `STORAGE_MODE=s3a` (mặc định, MinIO) hoặc `STORAGE_MODE=local` (ghi vào `data/lake/<layer>/`).

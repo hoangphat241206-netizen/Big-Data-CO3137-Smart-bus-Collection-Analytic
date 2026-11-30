@@ -4,7 +4,7 @@ Dành cho: Nhật (Data Engineer 2)
 
 Input:
   - Silver: <silver>/fact_bus_gps/ (Parquet)
-  - Master: data/master/dim_stops.csv (broadcast join)
+  - Master: dim_stops.csv, dim_routes.csv, dim_route_vars.csv (broadcast join)
 Output (khớp kế hoạch tuần 4):
   - <silver>/stop_visits/                          (trung gian: 1 dòng = 1 lần xe dừng 1 trạm)
   - <gold>/features/gold_stop_passenger_features/  (đặc trưng khách lên/xuống theo trạm-giờ)
@@ -73,6 +73,44 @@ def load_dim_stops(spark, master_dir=None) -> DataFrame:
   return df.withColumn("_rn", F.row_number().over(w)).filter("_rn = 1").drop("_rn")
 
 
+ROUTE_INFO_COLS = [
+    "route_no", "route_name", "is_outbound", "route_var_distance_m",
+    "route_var_running_time_min", "start_stop_name", "end_stop_name",
+]
+
+
+def load_dim_route_info(spark, master_dir=None) -> DataFrame:
+  """Gộp dim_routes + dim_route_vars thành 1 bảng nhỏ khóa (route_id, route_var_id) để broadcast.
+
+  Đọc toàn bộ cột dạng chuỗi rồi ép kiểu thủ công: nếu để Spark tự suy kiểu thì RouteNo
+  "01" bị đọc thành số 1 (mất số 0 đứng đầu).
+  """
+  master_dir = master_dir or config.MASTER_DIR
+
+  def _read(name):
+    df = (
+        spark.read.option("header", "true").option("encoding", "UTF-8")
+        .csv(os.path.join(master_dir, name))
+    )
+    return df.toDF(*[c.replace("\ufeff", "") for c in df.columns])
+
+  routes = _read("dim_routes.csv").select(
+      F.col("RouteId").cast("int").alias("route_id"),
+      F.col("RouteNo").alias("route_no"),
+      F.col("RouteName").alias("route_name"),
+  )
+  route_vars = _read("dim_route_vars.csv").select(
+      F.col("RouteId").cast("int").alias("route_id"),
+      F.col("RouteVarId").cast("int").alias("route_var_id"),
+      (F.lower(F.col("Outbound")) == "true").cast("int").alias("is_outbound"),
+      F.col("Distance").cast("double").alias("route_var_distance_m"),
+      F.col("RunningTime").cast("int").alias("route_var_running_time_min"),
+      F.col("StartStop").alias("start_stop_name"),
+      F.col("EndStop").alias("end_stop_name"),
+  )
+  return route_vars.join(routes, "route_id", "left")
+
+
 def haversine_m(lat1, lon1, lat2, lon2):
   """Khoảng cách Haversine (mét) bằng biểu thức Spark SQL thuần (không UDF -> nhanh)."""
   r = 6371000.0
@@ -125,7 +163,9 @@ def _is_rush_hour(ts_col):
 # --------------------------------------------------------------------------
 # Gold 1: đặc trưng khách lên/xuống theo (trạm, tuyến, giờ)
 # --------------------------------------------------------------------------
-def build_passenger_features(visits: DataFrame, dim_stops: DataFrame) -> DataFrame:
+def build_passenger_features(
+    visits: DataFrame, dim_stops: DataFrame, dim_routes: DataFrame = None
+) -> DataFrame:
   agg = visits.groupBy(
       "stop_id", "route_id", "route_var_id", "date", "hour", "day_of_week"
   ).agg(
@@ -145,6 +185,8 @@ def build_passenger_features(visits: DataFrame, dim_stops: DataFrame) -> DataFra
       on=["stop_id", "route_id", "route_var_id"],
       how="left",
   )
+  if dim_routes is not None:
+    feats = feats.join(_bc(dim_routes), ["route_id", "route_var_id"], "left")
   rush = (
       ((F.col("hour") >= 7) & (F.col("hour") < 9))
       | ((F.col("hour") >= 17) & (F.col("hour") < 19))
@@ -156,7 +198,7 @@ def build_passenger_features(visits: DataFrame, dim_stops: DataFrame) -> DataFra
 # Gold 2: thời gian di chuyển giữa 2 trạm liên tiếp (segment travel time)
 # --------------------------------------------------------------------------
 def build_segment_travel_time(
-    silver: DataFrame, visits: DataFrame, dim_stops: DataFrame
+    silver: DataFrame, visits: DataFrame, dim_stops: DataFrame, dim_routes: DataFrame = None
 ) -> DataFrame:
   # (a) Cặp trạm liên tiếp trong cùng chuyến
   w = Window.partitionBy("trip_id").orderBy("arrival_ts")
@@ -218,6 +260,9 @@ def build_segment_travel_time(
       .join(_bc(dst), ["next_stop_id", "route_id", "route_var_id"], "left")
   )
 
+  if dim_routes is not None:
+    seg = seg.join(_bc(dim_routes), ["route_id", "route_var_id"], "left")
+
   return (
       seg.withColumnRenamed("stop_id", "from_stop_id")
       .withColumn("distance_m", haversine_m("from_lat", "from_lng", "to_lat", "to_lng"))
@@ -237,6 +282,7 @@ def build_segment_travel_time(
           "avg_speed_kmh", "min_speed_kmh", "congested_ratio",
           "departure_ts", "next_arrival_ts", "date", "hour", "day_of_week",
           "is_rush_hour",
+          *[c for c in ROUTE_INFO_COLS if c in seg.columns],
           "travel_seconds",  # nhãn (target) cho mô hình ETA
       )
   )
@@ -255,6 +301,7 @@ def create_feature_store(silver_path=None, gold_dir=None, visits_path=None):
   if CACHE_SILVER:
     silver = silver.persist()
   dim_stops = load_dim_stops(spark)
+  dim_routes = load_dim_route_info(spark)
 
   # Lưu stop_visits ra Silver: dùng lại cho cả Gold 1 và 2, và để debug
   t = time.perf_counter()
@@ -268,13 +315,13 @@ def create_feature_store(silver_path=None, gold_dir=None, visits_path=None):
 
   p_path = f"{gold_dir}/gold_stop_passenger_features"
   t = time.perf_counter()
-  build_passenger_features(visits, dim_stops).write.mode("overwrite").parquet(p_path)
+  build_passenger_features(visits, dim_stops, dim_routes).write.mode("overwrite").parquet(p_path)
   print(f"[METRIC] gold_passenger_seconds={time.perf_counter() - t:.3f}")
   print(f"[✓] Gold passenger features -> {p_path}")
 
   s_path = f"{gold_dir}/gold_segment_travel_time"
   t = time.perf_counter()
-  build_segment_travel_time(silver, visits, dim_stops).write.mode("overwrite").parquet(s_path)
+  build_segment_travel_time(silver, visits, dim_stops, dim_routes).write.mode("overwrite").parquet(s_path)
   print(f"[METRIC] gold_segment_seconds={time.perf_counter() - t:.3f}")
   print(f"[✓] Gold segment travel time -> {s_path}")
 

@@ -13,6 +13,7 @@ from src.processing.batch.create_feature_store import (  # noqa: E402
     build_passenger_features,
     build_stop_visits,
     haversine_m,
+    load_dim_route_info,
 )
 from src.processing.batch.spark_batch_etl import clean_gps  # noqa: E402
 from src.processing.schemas import GPS_RAW_SCHEMA  # noqa: E402
@@ -83,3 +84,27 @@ def test_haversine_matches_python_reference(spark):
                              "a double, b double, c double, d double")
   d = df.select(haversine_m("a", "b", "c", "d").alias("d")).first()["d"]
   assert 750 < d < 880
+
+
+def test_load_dim_route_info_keeps_route_no_and_outbound(spark):
+  info = load_dim_route_info(spark)
+  assert info.count() == 338                      # 1 dòng / biến thể tuyến
+  r = info.filter("route_id = 1 AND route_var_id = 2").first()
+  assert r["route_no"] == "01"                    # không bị đọc thành số 1
+  assert r["is_outbound"] == 0                    # "Lượt về" (Outbound = False)
+  assert r["route_var_running_time_min"] == 40
+  assert info.filter("route_id = 1 AND route_var_id = 1").first()["is_outbound"] == 1
+
+
+def test_passenger_features_join_route_info_without_duplicating_rows(spark):
+  rows = [_row(ts=f"2026-10-01 07:00:{s:02d}", status="AT_STOP", stop_id=111,
+               board=10, alight=2, load=8, speed=0.0) for s in (0, 5)]
+  visits = build_stop_visits(clean_gps(spark.createDataFrame(rows, GPS_RAW_SCHEMA)))
+  dim_stops = spark.createDataFrame(
+      [(111, 1, 1, 3, "Nhà chờ", "Quận 1", 10.77, 106.7, 4)],
+      "stop_id int, route_id int, route_var_id int, stop_order int, stop_type string,"
+      " zone string, stop_lat double, stop_lng double, route_count int")
+  out = build_passenger_features(visits, dim_stops, load_dim_route_info(spark)).collect()
+  assert len(out) == 1                            # join không nhân đôi bản ghi
+  assert out[0]["route_no"] == "01" and out[0]["route_var_running_time_min"] == 40
+  assert out[0]["sum_boarding"] == 10
