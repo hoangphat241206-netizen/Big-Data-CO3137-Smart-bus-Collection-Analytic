@@ -386,11 +386,4 @@ python -m src.benchmark.make_report
 
 ---
 
-## Danh sách việc còn lại trước khi nộp
 
-- [x] **Xác nhận 591.000 tin ở mức 10.000 tin/giây:** đã đối chiếu, tệp số đo đủ 1.107.860 tin; phần chênh trong bảng do batch cuối bị gián đoạn, đã ghi ở chú thích (*) mục 3.6.4.
-- [ ] **Chụp ba ảnh** và đặt vào `docs/images/` đúng tên file: `minio_buckets.png` (http://localhost:9001, trang danh sách bucket), `kafka_ui_bus_gps_raw.png` (http://localhost:8085, topic `bus-gps-raw` đang có tin nhắn), `postgres_live_bus_status.png` (kết quả lệnh `SELECT ... FROM live_bus_status LIMIT 10` trong terminal). Cần bật streaming và simulator khi chụp ảnh Kafka UI.
-- [ ] **Quyết định về biển số xe** (hạn chế 9 ở mục 3.7): thống nhất với người phụ trách simulator có sửa hay không. Nếu sửa thì chạy lại luồng và cập nhật mục 3.7.
-- [ ] **Chạy lại Gold** sau khi áp dụng bản vá cờ giờ cao điểm và nhắn Nguyên có cột mới `rush_share`.
-- [ ] **Định dạng theo mẫu của giảng viên:** tên nhóm, đánh số hình và bảng, kiểu trích dẫn. Các hình trong chương đánh số 3.1 đến 3.9; các bảng chưa có chú thích số.
-- [ ] Các lời giải thích về cache, broadcast và chi phí cố định (~9 giây) được **giữ ở dạng giả thuyết** như đã ghi; nếu muốn nâng thành kết luận, quan sát Spark UI (http://localhost:4040 khi job đang chạy, tab SQL và Stages) rồi sửa lại.
