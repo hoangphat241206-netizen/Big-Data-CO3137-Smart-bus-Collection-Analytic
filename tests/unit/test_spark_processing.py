@@ -108,3 +108,15 @@ def test_passenger_features_join_route_info_without_duplicating_rows(spark):
   assert len(out) == 1                            # join không nhân đôi bản ghi
   assert out[0]["route_no"] == "01" and out[0]["route_var_running_time_min"] == 40
   assert out[0]["sum_boarding"] == 10
+
+
+def test_rush_hour_flag_follows_simulator_definition(spark):
+  # 7:30 và 8:45 trong cùng "giờ" khác nhau: 7:00-8:30 là cao điểm, 8:45 thì không
+  rows = [
+      _row(ts="2026-10-01 07:30:00", trip="T1", status="AT_STOP", stop_id=1, board=1, load=1, speed=0.0),
+      _row(ts="2026-10-01 08:45:00", trip="T2", status="AT_STOP", stop_id=1, board=1, load=1, speed=0.0),
+      _row(ts="2026-10-01 16:45:00", trip="T3", status="AT_STOP", stop_id=1, board=1, load=1, speed=0.0),
+  ]
+  v = {r["trip_id"]: r["is_rush_hour"] for r in
+       build_stop_visits(clean_gps(spark.createDataFrame(rows, GPS_RAW_SCHEMA))).collect()}
+  assert v == {"T1": 1, "T2": 0, "T3": 1}

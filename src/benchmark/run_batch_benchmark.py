@@ -14,6 +14,7 @@ import argparse
 import csv
 import json
 import os
+import random
 import re
 import shutil
 import subprocess
@@ -99,6 +100,10 @@ def main():
   ap.add_argument("--repeats", type=int, default=2)
   ap.add_argument("--out", default=os.path.join("results", "batch_benchmark.csv"))
   ap.add_argument("--workdir", default=os.path.join("data", "bench_tmp"))
+  ap.add_argument("--seed", type=int, default=42, help="Seed để xáo trộn thứ tự chạy (lặp lại được)")
+  ap.add_argument("--no-shuffle-order", action="store_true",
+                  help="Chạy tuần tự theo từng cấu hình (dễ bị trôi hệ thống làm lệch kết quả)")
+  ap.add_argument("--dry-run", action="store_true", help="Chỉ in kế hoạch chạy, không chạy")
   a = ap.parse_args()
 
   datasets = {}
@@ -126,26 +131,39 @@ def main():
         cfg = dict(BASELINE); cfg[param] = v
         plan.append((e, tune, param, v, cfg))
 
+  # Mỗi lượt lặp là một "vòng"; trong mỗi vòng các cấu hình của cùng một thí nghiệm bị xáo trộn
+  # thứ tự. Nhờ vậy hiện tượng trôi hiệu năng của máy theo thời gian (nhiệt độ, cache hệ điều
+  # hành, tiến trình nền) không dồn vào một cấu hình duy nhất.
+  rng = random.Random(a.seed)
+  jobs = []
+  for r in range(1, a.repeats + 1):
+    rnd = list(plan)
+    if not a.no_shuffle_order:
+      rng.shuffle(rnd)
+    jobs += [(item, r) for item in rnd]
+
+  total = len(jobs)
+  if a.dry_run:
+    for k, ((exp, d, param, value, _), r) in enumerate(jobs, 1):
+      print(f"[{k}/{total}] {exp}: dataset={d} {param}={value} lần {r}")
+    return
+
   os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
   with open(os.path.join(os.path.dirname(a.out) or ".", "system_info.json"), "w") as f:
     json.dump(system_info(), f, indent=2)
   new_file = not os.path.exists(a.out)
-  total = len(plan) * a.repeats
-  k = 0
   with open(a.out, "a", newline="") as fh:
     w = csv.DictWriter(fh, fieldnames=FIELDS)
     if new_file:
       w.writeheader()
-    for exp, d, param, value, cfg in plan:
+    for k, ((exp, d, param, value, cfg), r) in enumerate(jobs, 1):
       path, mb = datasets[d]
-      for r in range(1, a.repeats + 1):
-        k += 1
-        print(f"[{k}/{total}] {exp}: dataset={d} ({mb:.0f} MB) {param}={value} lần {r}", flush=True)
-        res = one_run(path, cfg, a.workdir)
-        row = {"experiment": exp, "dataset": d, "input_mb": round(mb, 2),
-               "param": param, "value": value, "repeat": r, **res}
-        w.writerow(row); fh.flush()
-        print(f"      -> tổng {res['total_seconds']:.1f}s (ETL {res['etl_seconds']:.1f}s)", flush=True)
+      print(f"[{k}/{total}] {exp}: dataset={d} ({mb:.0f} MB) {param}={value} lần {r}", flush=True)
+      res = one_run(path, cfg, a.workdir)
+      row = {"experiment": exp, "dataset": d, "input_mb": round(mb, 2),
+             "param": param, "value": value, "repeat": r, **res}
+      w.writerow(row); fh.flush()
+      print(f"      -> tổng {res['total_seconds']:.1f}s (ETL {res['etl_seconds']:.1f}s)", flush=True)
   print(f"[✓] Xong. Kết quả: {a.out}")
 
 

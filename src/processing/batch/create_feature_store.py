@@ -152,6 +152,7 @@ def build_stop_visits(silver: DataFrame) -> DataFrame:
       .withColumn("date", F.to_date("arrival_ts"))
       .withColumn("hour", F.hour("arrival_ts"))
       .withColumn("day_of_week", F.dayofweek("arrival_ts"))
+      .withColumn("is_rush_hour", _is_rush_hour("arrival_ts").cast("int"))
   )
 
 
@@ -175,6 +176,7 @@ def build_passenger_features(
       F.avg("alighting").alias("avg_alighting_per_visit"),
       F.avg("passenger_load_after").alias("avg_passenger_load"),
       F.avg("dwell_seconds").alias("avg_dwell_seconds"),
+      F.avg("is_rush_hour").alias("rush_share"),
       F.count("*").alias("n_visits"),
   )
   feats = agg.join(
@@ -187,11 +189,9 @@ def build_passenger_features(
   )
   if dim_routes is not None:
     feats = feats.join(_bc(dim_routes), ["route_id", "route_var_id"], "left")
-  rush = (
-      ((F.col("hour") >= 7) & (F.col("hour") < 9))
-      | ((F.col("hour") >= 17) & (F.col("hour") < 19))
-  )
-  return feats.withColumn("is_rush_hour", rush.cast("int"))
+  # Giờ cao điểm là 7:00-8:30 và 16:30-18:30 nên một "giờ nguyên" có thể chỉ cao điểm một phần;
+  # rush_share = tỉ lệ lần dừng trong giờ đó nằm trong khung cao điểm, is_rush_hour = rush_share >= 0.5.
+  return feats.withColumn("is_rush_hour", (F.col("rush_share") >= 0.5).cast("int"))
 
 
 # --------------------------------------------------------------------------

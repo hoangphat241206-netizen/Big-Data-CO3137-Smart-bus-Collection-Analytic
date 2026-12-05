@@ -43,7 +43,10 @@ def batch_report(lines):
   df = pd.read_csv(path)
   g = df.groupby(["experiment", "dataset", "input_mb", "param", "value"], as_index=False).agg(
       runs=("repeat", "count"), etl_s=("etl_seconds", "mean"), fs_s=("feature_store_seconds", "mean"),
-      total_s=("total_seconds", "mean"), rows_out=("rows_out", "first"), silver_mb=("silver_mb", "mean"))
+      total_s=("total_seconds", "mean"), total_sd=("total_seconds", "std"),
+      etl_sd=("etl_seconds", "std"), fs_sd=("feature_store_seconds", "std"),
+      rows_out=("rows_out", "first"), silver_mb=("silver_mb", "mean"))
+  g[["total_sd", "etl_sd", "fs_sd"]] = g[["total_sd", "etl_sd", "fs_sd"]].fillna(0.0)
   g["value"] = g["value"].astype(str)
   g["throughput_MBps"] = g["input_mb"] / g["etl_s"]
   g["throughput_rows_s"] = g["rows_out"] / g["etl_s"]
@@ -78,9 +81,14 @@ def batch_report(lines):
     if exp == "shuffle":
       t = t.assign(k=t.value.astype(int)).sort_values("k")
     lines.append(f"### {title} (tập `{ds}`, {t.input_mb.iloc[0]:.0f} MB)\n")
-    lines.append(md_table(t[["value", "etl_s", "fs_s", "total_s", "silver_mb"]].rename(columns={
-        "value": xlabel, "etl_s": "ETL (s)", "fs_s": "Feature Store (s)",
-        "total_s": "Tổng (s)", "silver_mb": "Dung lượng Silver (MB)"})))
+    t = t.assign(total_pm=t.apply(lambda r: f"{r.total_s:.1f} ± {r.total_sd:.1f}", axis=1),
+                 etl_pm=t.apply(lambda r: f"{r.etl_s:.1f} ± {r.etl_sd:.1f}", axis=1),
+                 fs_pm=t.apply(lambda r: f"{r.fs_s:.1f} ± {r.fs_sd:.1f}", axis=1))
+    lines.append(md_table(t[["value", "runs", "etl_pm", "fs_pm", "total_pm", "silver_mb"]].rename(columns={
+        "value": xlabel, "runs": "Số lần chạy", "etl_pm": "ETL (s)", "fs_pm": "Feature Store (s)",
+        "total_pm": "Tổng (s)", "silver_mb": "Dung lượng Silver (MB)"})))
+    lines.append("\n_Giá trị dạng `trung bình ± độ lệch chuẩn` giữa các lần chạy; chênh lệch nhỏ hơn "
+                 "độ lệch chuẩn thì không kết luận được cấu hình nào tốt hơn._")
     bar(list(t.value), list(t.total_s), title, "Tổng thời gian (giây)", os.path.join(FIG, fname))
     lines.append(f"\n![{exp}](figures/{fname})\n")
 
@@ -90,7 +98,7 @@ def batch_report(lines):
   tuning("compression", "5. Codec nén Parquet", "batch_compression.png", "Codec")
 
 
-def stream_report(lines):
+def stream_report(lines, tail_seconds=300):
   phases_p = os.path.join(RES, "stream_phases.csv")
   files = glob.glob(os.path.join(RES, "stream_metrics*.jsonl"))
   if not os.path.exists(phases_p) or not files:
@@ -102,9 +110,9 @@ def stream_report(lines):
   ph = ph.sort_values("start_epoch").reset_index(drop=True)
   for i, p in ph.iterrows():
     # Mỗi micro-batch thuộc đúng 1 pha: từ lúc pha bắt đầu tới lúc pha kế tiếp bắt đầu
-    # (pha cuối: thêm 60s đuôi để gom các batch xử lý nốt). Đặt --cooldown đủ lớn để
+    # (pha cuối: thêm ``tail_seconds`` giây đuôi để gom các batch xử lý nốt). Đặt --cooldown đủ lớn để
     # backlog của pha trước được xử lý hết trước khi pha sau bắt đầu.
-    nxt = ph.start_epoch.iloc[i + 1] if i + 1 < len(ph) else p.end_epoch + 60
+    nxt = ph.start_epoch.iloc[i + 1] if i + 1 < len(ph) else p.end_epoch + tail_seconds
     b = m[(m.ts_epoch >= p.start_epoch) & (m.ts_epoch < nxt)]
     if not len(b):
       continue
@@ -138,10 +146,15 @@ def stream_report(lines):
 
 
 def main():
+  import argparse
+  ap = argparse.ArgumentParser()
+  ap.add_argument("--tail-seconds", type=int, default=300,
+                  help="Số giây sau khi pha phát cuối kết thúc vẫn tính micro-batch vào pha đó")
+  args = ap.parse_args()
   os.makedirs(FIG, exist_ok=True)
   lines = ["# Kết quả benchmark hiệu năng Spark\n"]
   batch_report(lines)
-  stream_report(lines)
+  stream_report(lines, args.tail_seconds)
   out = os.path.join(RES, "benchmark_report.md")
   open(out, "w", encoding="utf-8").write("\n".join(lines))
   print(f"[✓] Đã tạo {out} và biểu đồ trong {FIG}/")

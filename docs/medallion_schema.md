@@ -51,7 +51,7 @@ Cửa sổ trượt 5 phút / bước 1 phút, watermark 2 phút, theo
 ### `gold_stop_passenger_features` — cho mô hình khách lên/xuống
 Khóa: `(stop_id, route_id, route_var_id, date, hour)`.
 Đặc trưng: `sum_boarding, sum_alighting` (**nhãn**), `avg_boarding_per_visit, avg_alighting_per_visit,
-avg_passenger_load, avg_dwell_seconds, n_visits, day_of_week, is_rush_hour`,
+avg_passenger_load, avg_dwell_seconds, n_visits, day_of_week, rush_share, is_rush_hour`,
 và thuộc tính trạm: `stop_order, stop_type, zone, route_count`.
 
 ### `gold_segment_travel_time` — cho mô hình ETA
@@ -66,6 +66,9 @@ Join (broadcast) từ `dim_routes` và `dim_route_vars` theo khóa `(route_id, r
 `route_no` (chuỗi, giữ số 0 đứng đầu như `01`), `route_name`, `is_outbound` (1 = lượt đi, 0 = lượt về),
 `route_var_distance_m` (chiều dài biến thể, mét), `route_var_running_time_min` (thời gian chạy theo kế hoạch, phút),
 `start_stop_name`, `end_stop_name`.
+
+Giờ cao điểm theo simulator: 7:00-8:30 và 16:30-18:30. `stop_visits.is_rush_hour` xét theo giờ đến trạm;
+ở bảng theo giờ, `rush_share` là tỉ lệ lần dừng nằm trong khung cao điểm và `is_rush_hour = rush_share >= 0.5`.
 
 ## Quy ước chạy
 `STORAGE_MODE=s3a` (mặc định, MinIO) hoặc `STORAGE_MODE=local` (ghi vào `data/lake/<layer>/`).
