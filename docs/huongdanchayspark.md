@@ -31,7 +31,7 @@ Simulator ─► Kafka ───────► [Streaming + geofencing] ─► 
 | Minh (dashboard/backend) | Bảng `live_bus_status` trong PostgreSQL có dữ liệu thời gian thực | 5, rồi 6.2 |
 | Người muốn chạy lại toàn bộ | Tất cả | 2 → 5 |
 
-Mô tả cột của từng bảng: `docs/medallion_schema.md`. Giải thích thiết kế và số đo: `docs/chuong3_xu_ly_phan_tan_spark.md`.
+Mô tả cột của từng bảng: `docs/medallion_schema.md`. Giải thích thiết kế và số đo: `docs/sparkdistributing.md`.
 
 ## 1. Yêu cầu
 
@@ -322,7 +322,7 @@ python -m src.benchmark.kafka_load_generator --rates 100,500,1000,2000,5000,1000
   --duration 60 --cooldown 30 --source-csv data/history/bench_S.csv
 ```
 
-Mức 100 tin/giây là pha khởi động. Xong thì đợi 1 phút, Ctrl+C ở Terminal 1 và chạy lại `make_report`. Chi tiết cách diễn giải số đo: mục 3.6 của `docs/chuong3_xu_ly_phan_tan_spark.md`.
+Mức 100 tin/giây là pha khởi động. Xong thì đợi 1 phút, Ctrl+C ở Terminal 1 và chạy lại `make_report`. Chi tiết cách diễn giải số đo: mục 3.6 của `docs/sparkdistributing.md`.
 
 ---
 
