@@ -1,0 +1,62 @@
+{
+  "boarding": {
+    "baseline": {
+      "MAE": 1.797897119251279,
+      "RMSE": 2.2602181050404555,
+      "R2": 0.7494332695671221,
+      "WAPE": 0.35179827943040864
+    },
+    "lightgbm": {
+      "MAE": 1.802064906902825,
+      "RMSE": 2.262118449411689,
+      "R2": 0.7490117498485258,
+      "WAPE": 0.3526137991334803
+    },
+    "feature_importance": {
+      "stop_type": 0.4879,
+      "is_rush_hour": 0.3025,
+      "hist_boarding_stop": 0.0794,
+      "hour_cos": 0.0758,
+      "stop_order": 0.038,
+      "hour_sin": 0.0075,
+      "zone": 0.0032,
+      "route_var_distance_m": 0.0026,
+      "day_of_week": 0.0012,
+      "route_count": 0.0011,
+      "hist_alighting_stop": 0.0005,
+      "route_var_running_time_min": 0.0003,
+      "is_outbound": 0.0001,
+      "is_weekend": 0.0
+    }
+  },
+  "alighting": {
+    "baseline": {
+      "MAE": 2.663330513422329,
+      "RMSE": 3.1083579610510808,
+      "R2": 0.026408227159093856,
+      "WAPE": 0.6791048007657382
+    },
+    "lightgbm": {
+      "MAE": 2.388031651786763,
+      "RMSE": 2.8743184625520275,
+      "R2": 0.16749929328159052,
+      "WAPE": 0.6089081888019382
+    },
+    "feature_importance": {
+      "hist_alighting_stop": 0.3469,
+      "stop_order": 0.2218,
+      "hour_cos": 0.2003,
+      "zone": 0.0712,
+      "is_rush_hour": 0.0346,
+      "hour_sin": 0.0308,
+      "day_of_week": 0.0225,
+      "stop_type": 0.0191,
+      "route_count": 0.019,
+      "route_var_distance_m": 0.0124,
+      "hist_boarding_stop": 0.012,
+      "route_var_running_time_min": 0.007,
+      "is_outbound": 0.002,
+      "is_weekend": 0.0004
+    }
+  }
+}
