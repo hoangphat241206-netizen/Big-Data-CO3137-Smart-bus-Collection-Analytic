@@ -28,6 +28,7 @@ from pyspark.sql.functions import broadcast as _spark_broadcast
 from src.processing import config
 
 PING_INTERVAL_SECONDS = 5  # khớp bus_gps_simulator.PING_INTERVAL_SECONDS
+GEOFENCE_RADIUS_M = 30.0   # bán kính geofencing của bộ mô phỏng
 
 # Núm vặn cho benchmark (mặc định = cấu hình tối ưu đang dùng)
 USE_BROADCAST = os.getenv("USE_BROADCAST", "1") == "1"   # 0 = tắt broadcast hint
@@ -68,9 +69,60 @@ def load_dim_stops(spark, master_dir=None) -> DataFrame:
           F.size(F.split(F.coalesce(F.col("Routes"), F.lit("")), r",\s*")).alias("route_count"),
       )
   )
-  # 29 trạm xuất hiện >1 lần trong cùng biến thể -> giữ stop_order nhỏ nhất
-  w = Window.partitionBy("route_id", "route_var_id", "stop_id").orderBy("stop_order")
-  return df.withColumn("_rn", F.row_number().over(w)).filter("_rn = 1").drop("_rn")
+  # 29 trạm xuất hiện >1 lần trong cùng biến thể: add_stop_geo_order giữ lần được đi qua TRƯỚC
+  # trên lộ trình (bộ mô phỏng chỉ ghi nhận lần đầu vì visited_stops lưu theo StopId).
+  # Nhãn StopOrder của nguồn có thể không khớp hình học (vd trạm 9464 ghi order 40 nhưng nằm
+  # giữa order 37 và 38) -> thêm thứ tự theo vị trí thật trên lộ trình.
+  return add_stop_geo_order(df, load_dim_paths(spark, master_dir))
+
+
+def load_dim_paths(spark, master_dir=None) -> DataFrame:
+  """Điểm lộ trình (route_id, route_var_id, point_order, lat, lng)."""
+  master_dir = master_dir or config.MASTER_DIR
+  df = (
+      spark.read.option("header", "true").option("encoding", "UTF-8")
+      .csv(os.path.join(master_dir, "dim_paths.csv"))
+  )
+  df = df.toDF(*[c.replace("\ufeff", "") for c in df.columns])
+  return df.select(
+      F.col("RouteId").cast("int").alias("route_id"),
+      F.col("RouteVarId").cast("int").alias("route_var_id"),
+      F.col("PointOrder").cast("int").alias("point_order"),
+      F.col("Lat").cast("double").alias("path_lat"),
+      F.col("Lng").cast("double").alias("path_lng"),
+  )
+
+
+def add_stop_geo_order(stops: DataFrame, paths: DataFrame) -> DataFrame:
+  """Thêm `stop_geo_order` (0, 1, 2, ...): thứ tự trạm theo vị trí thật trên lộ trình.
+
+  Mỗi trạm được gán vào điểm lộ trình gần nhất (cùng route_id, route_var_id), rồi xếp hạng
+  trong từng biến thể theo vị trí đó. Mỗi biến thể chỉ có vài chục trạm x vài trăm điểm nên
+  phép ghép chéo theo biến thể rất nhẹ. 
+  """
+  keys = ["route_id", "route_var_id"]
+  cand = stops.select(*keys, "stop_id", "stop_order", "stop_lat", "stop_lng").join(paths, keys)
+  cand = cand.withColumn("_d", haversine_m("stop_lat", "stop_lng", "path_lat", "path_lng"))
+  # Lộ trình quay vòng/đi-về có thể đi gần một trạm hai lần. Bộ mô phỏng (và xe thật) ghi
+  # nhận trạm ở LẦN ĐẦU vào bán kính geofence, nên ưu tiên điểm đầu tiên trong bán kính;
+  # nếu không có điểm nào trong bán kính thì lấy điểm gần nhất.
+  in_radius = F.col("_d") <= GEOFENCE_RADIUS_M
+  w = Window.partitionBy(*keys, "stop_id", "stop_order").orderBy(
+      F.when(in_radius, 0).otherwise(1),
+      F.when(in_radius, F.col("point_order")).otherwise(F.col("_d")),
+      "point_order",
+  )
+  pos = (
+      cand.withColumn("_rn", F.row_number().over(w)).filter("_rn = 1")
+      .select(*keys, "stop_id", "stop_order", F.col("point_order").alias("_path_pos"))
+  )
+  # Cùng StopId xuất hiện nhiều lần trong một biến thể: giữ lần được đi qua trước
+  w_first = Window.partitionBy(*keys, "stop_id").orderBy(
+      F.col("_path_pos").asc_nulls_last(), "stop_order")
+  pos = pos.withColumn("_rk", F.row_number().over(w_first)).filter("_rk = 1").drop("_rk")
+  ranked = stops.join(pos, keys + ["stop_id", "stop_order"], "inner")
+  w2 = Window.partitionBy(*keys).orderBy(F.col("_path_pos").asc_nulls_last(), "stop_order")
+  return ranked.withColumn("stop_geo_order", F.row_number().over(w2) - 1).drop("_path_pos")
 
 
 ROUTE_INFO_COLS = [
@@ -153,6 +205,16 @@ def build_stop_visits(silver: DataFrame) -> DataFrame:
       .withColumn("hour", F.hour("arrival_ts"))
       .withColumn("day_of_week", F.dayofweek("arrival_ts"))
       .withColumn("is_rush_hour", _is_rush_hour("arrival_ts").cast("int"))
+      # Số khách trên xe TRƯỚC khi tới trạm = tải sau khi rời trạm trước trong cùng chuyến.
+      # Trạm đầu tiên của chuyến: xe xuất phát rỗng nên là 0 (đúng với bộ mô phỏng).
+      .withColumn(
+          "passenger_load_before",
+          F.coalesce(
+              F.lag("passenger_load_after").over(
+                  Window.partitionBy("trip_id").orderBy("arrival_ts")),
+              F.lit(0),
+          ),
+      )
   )
 
 
@@ -175,6 +237,7 @@ def build_passenger_features(
       F.avg("boarding").alias("avg_boarding_per_visit"),
       F.avg("alighting").alias("avg_alighting_per_visit"),
       F.avg("passenger_load_after").alias("avg_passenger_load"),
+      F.avg("passenger_load_before").alias("avg_load_before"),
       F.avg("dwell_seconds").alias("avg_dwell_seconds"),
       F.avg("is_rush_hour").alias("rush_share"),
       F.count("*").alias("n_visits"),
@@ -183,6 +246,7 @@ def build_passenger_features(
       _bc(dim_stops.select(
           "stop_id", "route_id", "route_var_id",
           "stop_order", "stop_type", "zone", "route_count",
+          *[c for c in ["stop_geo_order"] if c in dim_stops.columns],
       )),
       on=["stop_id", "route_id", "route_var_id"],
       how="left",
@@ -243,6 +307,8 @@ def build_segment_travel_time(
       F.col("stop_id").alias("stop_id"),
       "route_id", "route_var_id",
       F.col("stop_order").alias("from_stop_order"),
+      *[F.col("stop_geo_order").alias("from_stop_geo_order")
+        for _ in [0] if "stop_geo_order" in dim_stops.columns],
       F.col("stop_type").alias("from_stop_type"),
       F.col("zone").alias("zone"),
       F.col("stop_lat").alias("from_lat"),
@@ -252,6 +318,8 @@ def build_segment_travel_time(
       F.col("stop_id").alias("next_stop_id"),
       "route_id", "route_var_id",
       F.col("stop_order").alias("to_stop_order"),
+      *[F.col("stop_geo_order").alias("to_stop_geo_order")
+        for _ in [0] if "stop_geo_order" in dim_stops.columns],
       F.col("stop_lat").alias("to_lat"),
       F.col("stop_lng").alias("to_lng"),
   )
@@ -266,7 +334,17 @@ def build_segment_travel_time(
   return (
       seg.withColumnRenamed("stop_id", "from_stop_id")
       .withColumn("distance_m", haversine_m("from_lat", "from_lng", "to_lat", "to_lng"))
-      .withColumn("stops_skipped", F.col("to_stop_order") - F.col("from_stop_order") - 1)
+      # Số trạm bị bỏ sót giữa hai lần dừng liên tiếp, tính theo thứ tự hình học (không dùng
+      # nhãn StopOrder của nguồn vì có trạm bị gán thứ tự lệch, gây giá trị âm).
+      .withColumn(
+          "stops_skipped",
+          F.col("to_stop_geo_order" if "to_stop_geo_order" in seg.columns else "to_stop_order")
+          - F.col("from_stop_geo_order" if "from_stop_geo_order" in seg.columns else "from_stop_order")
+          - 1,
+      )
+      # 0 nếu thứ tự ghé trạm ngược với thứ tự hình học (xảy ra khi bộ mô phỏng bỏ qua một trạm ở
+      # lượt đi qua đầu tiên rồi mới nhận ở lượt sau); distance_m và travel_seconds vẫn đúng.
+      .withColumn("is_sequential", (F.col("stops_skipped") >= 0).cast("int"))
       .withColumn("hour", F.hour("departure_ts"))
       .withColumn("day_of_week", F.dayofweek("departure_ts"))
       .withColumn("is_rush_hour", _is_rush_hour("departure_ts").cast("int"))
@@ -274,7 +352,9 @@ def build_segment_travel_time(
       .select(
           "trip_id", "vehicle_id", "route_id", "route_var_id",
           "from_stop_id", F.col("next_stop_id").alias("to_stop_id"),
-          "from_stop_order", "to_stop_order", "stops_skipped",
+          "from_stop_order", "to_stop_order",
+          *[c for c in ["from_stop_geo_order", "to_stop_geo_order"] if c in seg.columns],
+          "stops_skipped", "is_sequential",
           "from_stop_type", "zone", "distance_m",
           "dwell_seconds", F.col("boarding").alias("boarding_at_from"),
           F.col("alighting").alias("alighting_at_from"),
