@@ -13,6 +13,7 @@ from src.processing.batch.create_feature_store import (  # noqa: E402
     build_passenger_features,
     build_stop_visits,
     haversine_m,
+    add_stop_geo_order,
     load_dim_route_info,
 )
 from src.processing.batch.spark_batch_etl import clean_gps  # noqa: E402
@@ -120,3 +121,51 @@ def test_rush_hour_flag_follows_simulator_definition(spark):
   v = {r["trip_id"]: r["is_rush_hour"] for r in
        build_stop_visits(clean_gps(spark.createDataFrame(rows, GPS_RAW_SCHEMA))).collect()}
   assert v == {"T1": 1, "T2": 0, "T3": 1}
+
+
+def test_passenger_load_before_is_previous_stop_load_after(spark):
+  rows = [
+      _row(ts="2026-10-01 10:00:00", status="AT_STOP", stop_id=1, board=10, alight=0, load=10, speed=0.0),
+      _row(ts="2026-10-01 10:02:00", status="AT_STOP", stop_id=2, board=2, alight=3, load=9, speed=0.0),
+      _row(ts="2026-10-01 10:04:00", status="AT_STOP", stop_id=3, board=1, alight=1, load=9, speed=0.0),
+  ]
+  v = {r["stop_id"]: r["passenger_load_before"] for r in
+       build_stop_visits(clean_gps(spark.createDataFrame(rows, GPS_RAW_SCHEMA))).collect()}
+  assert v == {1: 0, 2: 10, 3: 9}      # trạm đầu = 0; các trạm sau = tải sau của trạm trước
+
+
+def test_stop_geo_order_follows_geometry_not_label(spark):
+  # Lộ trình chạy theo vĩ độ 10.00 -> 10.10. Trạm C ghi nhãn order 2 nhưng nằm giữa A và B.
+  paths = spark.createDataFrame(
+      [(1, 1, i, 10.0 + i * 0.01, 106.0) for i in range(11)],
+      "route_id int, route_var_id int, point_order int, path_lat double, path_lng double")
+  stops = spark.createDataFrame(
+      [(1, 1, 100, 0, 10.00, 106.0), (1, 1, 200, 1, 10.08, 106.0), (1, 1, 300, 2, 10.04, 106.0)],
+      "route_id int, route_var_id int, stop_id int, stop_order int, stop_lat double, stop_lng double")
+  out = {r["stop_id"]: r["stop_geo_order"] for r in add_stop_geo_order(stops, paths).collect()}
+  assert out == {100: 0, 300: 1, 200: 2}   # A, C, B theo vị trí thật
+
+
+def test_stop_geo_order_uses_first_pass_when_route_returns_near_stop(spark):
+  # Lộ trình đi từ 10.00 lên 10.05 rồi quay lại 10.00: trạm X ở 10.02 được đi qua 2 lần.
+  pts = [10.00 + i * 0.01 for i in range(6)] + [10.04 - i * 0.01 for i in range(5)]
+  paths = spark.createDataFrame(
+      [(1, 1, i, lat, 106.0) for i, lat in enumerate(pts)],
+      "route_id int, route_var_id int, point_order int, path_lat double, path_lng double")
+  stops = spark.createDataFrame(
+      [(1, 1, 1, 0, 10.00, 106.0), (1, 1, 2, 1, 10.02, 106.0), (1, 1, 3, 2, 10.05, 106.0)],
+      "route_id int, route_var_id int, stop_id int, stop_order int, stop_lat double, stop_lng double")
+  out = {r["stop_id"]: r["stop_geo_order"] for r in add_stop_geo_order(stops, paths).collect()}
+  assert out == {1: 0, 2: 1, 3: 2}      # X xếp ở lượt đi đầu tiên, không bị đẩy ra sau trạm cuối
+
+
+def test_stop_geo_order_keeps_first_visited_duplicate_stop_id(spark):
+  paths = spark.createDataFrame(
+      [(1, 1, i, 10.0 + i * 0.01, 106.0) for i in range(11)],
+      "route_id int, route_var_id int, point_order int, path_lat double, path_lng double")
+  # StopId 7 xuất hiện 2 lần (nhãn 5 ở vĩ độ 10.08, nhãn 9 ở vĩ độ 10.02): lần ở 10.02 được đi qua trước
+  stops = spark.createDataFrame(
+      [(1, 1, 7, 5, 10.08, 106.0), (1, 1, 7, 9, 10.02, 106.0), (1, 1, 8, 6, 10.05, 106.0)],
+      "route_id int, route_var_id int, stop_id int, stop_order int, stop_lat double, stop_lng double")
+  out = {r["stop_id"]: (r["stop_order"], r["stop_geo_order"]) for r in add_stop_geo_order(stops, paths).collect()}
+  assert out == {7: (9, 0), 8: (6, 1)}
