@@ -70,5 +70,14 @@ Join (broadcast) từ `dim_routes` và `dim_route_vars` theo khóa `(route_id, r
 Giờ cao điểm theo simulator: 7:00-8:30 và 16:30-18:30. `stop_visits.is_rush_hour` xét theo giờ đến trạm;
 ở bảng theo giờ, `rush_share` là tỉ lệ lần dừng nằm trong khung cao điểm và `is_rush_hour = rush_share >= 0.5`.
 
+### Cột bổ sung theo yêu cầu của mô hình
+- `gold_stop_passenger_features.avg_load_before`: số khách trên xe TRƯỚC khi tới trạm = `passenger_load_after` của lần dừng
+  trước trong cùng chuyến (`lag` theo `trip_id`, sắp theo `arrival_ts`; trạm đầu chuyến = 0), lấy trung bình theo giờ.
+- `gold_segment_travel_time.from_stop_geo_order`, `to_stop_geo_order`: thứ tự trạm theo vị trí thật trên lộ trình
+  (`dim_paths`), vì nhãn `StopOrder` của nguồn có trạm không khớp hình học và có 29 trạm lặp trong cùng biến thể.
+- `stops_skipped = to_stop_geo_order - from_stop_geo_order - 1`; `is_sequential = 1` khi `stops_skipped >= 0`.
+  Các đoạn `is_sequential = 0` (khoảng 0,3% trên bộ thử) là nơi thứ tự ghé trạm của bộ mô phỏng khác thứ tự hình học;
+  nên loại khi huấn luyện. `distance_m` và `travel_seconds` của chúng vẫn đúng.
+
 ## Quy ước chạy
 `STORAGE_MODE=s3a` (mặc định, MinIO) hoặc `STORAGE_MODE=local` (ghi vào `data/lake/<layer>/`).
