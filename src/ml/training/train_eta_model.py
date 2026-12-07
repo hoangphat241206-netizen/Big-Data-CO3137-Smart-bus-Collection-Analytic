@@ -66,10 +66,12 @@ def trip_eta_errors(test, pred_travel, pred_dwell):
   Trả về DataFrame: trip_id, stops_ahead, abs_err_s.
   """
   d = test.assign(pred_travel=pred_travel, pred_dwell=pred_dwell)
-  d = d.sort_values(["trip_id", "from_stop_order"])
+  # Thứ tự trạm theo hình học lộ trình nếu Gold có (bản mới của Nhật), ngược lại theo StopOrder
+  order_col = "from_stop_geo_order" if "from_stop_geo_order" in d.columns else "from_stop_order"
+  d = d.sort_values(["trip_id", "departure_ts"])
   d["seq"] = d.groupby("trip_id").cumcount() + 1
   # chuyến liền mạch: thứ tự trạm tăng đúng 1 mỗi đoạn
-  gap = d.groupby("trip_id")["from_stop_order"].diff().fillna(1)
+  gap = d.groupby("trip_id")[order_col].diff().fillna(1)
   broken = d.loc[gap != 1, "trip_id"].unique()
   d = d[~d["trip_id"].isin(broken)]
 
@@ -182,7 +184,10 @@ def train_model():
   joblib.dump({"segment_model": seg_model_full, "dwell_model": dwell_full,
                "features": fe.SEGMENT_FEATURES, "categories": categories,
                "hist_speed": hist, "hist_speed_rush": hist_rush,
-               "default_speed_ms": float(df["seg_speed_ms"].median())}, ARTIFACT_PATH)
+               "default_speed_ms": float(df["seg_speed_ms"].median()),
+               # Vận tốc dự phòng theo giờ cao điểm, dùng cho đoạn CHƯA TỪNG xuất hiện khi train
+               "fallback_speed_ms": df.groupby("is_rush_hour")["seg_speed_ms"].median().to_dict()},
+              ARTIFACT_PATH)
   os.makedirs(os.path.dirname(METRICS_PATH), exist_ok=True)
   with open(METRICS_PATH, "w", encoding="utf-8") as f:
     json.dump(metrics, f, ensure_ascii=False, indent=2, default=str)

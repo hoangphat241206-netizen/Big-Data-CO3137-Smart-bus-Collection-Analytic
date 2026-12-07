@@ -56,8 +56,12 @@ def load_route_network(master_dir=None):
       "StopOrder": "stop_order", "StopType": "stop_type", "Zone": "zone",
       "Lat": "lat", "Lng": "lng", "Routes": "routes"})
   stops["route_count"] = stops["routes"].map(fe.count_routes)
-  stops = (stops.drop_duplicates(["route_id", "route_var_id", "stop_order"])
-                .sort_values(["route_id", "route_var_id", "stop_order"]))
+  stops = stops.drop_duplicates(["route_id", "route_var_id", "stop_order"])
+  paths = read("dim_paths.csv").rename(columns={
+      "RouteId": "route_id", "RouteVarId": "route_var_id", "PointOrder": "point_order",
+      "Lat": "lat", "Lng": "lng"})
+  stops = add_stop_geo_order(stops, paths)
+  path_arrays = build_path_arrays(paths)
 
   rv = read("dim_route_vars.csv").rename(columns={
       "RouteId": "route_id", "RouteVarId": "route_var_id", "Distance": "route_var_distance_m",
@@ -65,14 +69,57 @@ def load_route_network(master_dir=None):
   rv["is_outbound"] = rv["is_outbound"].astype(str).str.lower().isin(["true", "1"]).astype(int)
   routes = read("dim_routes.csv").rename(columns={"RouteId": "route_id", "RouteNo": "route_no"})
 
-  net = (stops[["route_id", "route_var_id", "stop_id", "stop_order", "stop_type", "zone",
+  net = (stops[["route_id", "route_var_id", "stop_id", "stop_order", "stop_geo_order", "path_pos",
+                "stop_type", "zone",
                 "lat", "lng", "route_count"]]
          .merge(rv[["route_id", "route_var_id", "route_var_distance_m",
                     "route_var_running_time_min", "is_outbound"]],
                 on=["route_id", "route_var_id"], how="left")
          .merge(routes[["route_id", "route_no"]], on="route_id", how="left"))
   net["route_no"] = net["route_no"].astype(str)
-  return {k: g.reset_index(drop=True) for k, g in net.groupby(["route_id", "route_var_id"])}
+  network = {}
+  for k, g in net.groupby(["route_id", "route_var_id"]):
+    g = g.sort_values("stop_geo_order").reset_index(drop=True)
+    g.attrs["path"] = path_arrays.get(k)  # (lat, lng, quãng đường cộng dồn) của lộ trình
+    network[k] = g
+  return network
+
+
+def build_path_arrays(paths):
+  """Mỗi lộ trình: mảng lat, lng và quãng đường cộng dồn (m) dọc theo các điểm dim_paths."""
+  out = {}
+  for k, g in paths.sort_values("point_order").groupby(["route_id", "route_var_id"]):
+    lat, lng = g["lat"].to_numpy(float), g["lng"].to_numpy(float)
+    step = haversine_m(lat[:-1], lng[:-1], lat[1:], lng[1:]) if len(g) > 1 else np.array([])
+    out[k] = (lat, lng, np.concatenate([[0.0], np.cumsum(step)]))
+  return out
+
+
+def add_stop_geo_order(stops, paths, radius_m=30.0):
+  """Sắp trạm theo vị trí THẬT trên lộ trình (giống add_stop_geo_order bên Spark của Nhật).
+
+  Nhãn StopOrder của nguồn có trạm lệch thứ tự và 29 trạm lặp trong cùng lượt, nên:
+  gán mỗi trạm vào điểm lộ trình (dim_paths) đầu tiên nằm trong bán kính 30m (không có thì
+  lấy điểm gần nhất), sắp xếp theo vị trí đó; trạm lặp chỉ giữ lần được đi qua trước.
+  """
+  out = []
+  path_groups = {k: g.sort_values("point_order") for k, g in paths.groupby(["route_id", "route_var_id"])}
+  for key, g in stops.groupby(["route_id", "route_var_id"]):
+    pg = path_groups.get(key)
+    g = g.copy()
+    if pg is None or pg.empty:
+      g["_pos"] = g["stop_order"].astype(float)
+    else:
+      d = haversine_m(g["lat"].to_numpy()[:, None], g["lng"].to_numpy()[:, None],
+                      pg["lat"].to_numpy()[None, :], pg["lng"].to_numpy()[None, :])
+      inside = d <= radius_m
+      first_inside = np.where(inside.any(axis=1), inside.argmax(axis=1), d.argmin(axis=1))
+      g["_pos"] = first_inside
+    g = (g.sort_values(["_pos", "stop_order"]).drop_duplicates("stop_id")
+          .reset_index(drop=True))
+    g["stop_geo_order"] = np.arange(len(g))
+    out.append(g.rename(columns={"_pos": "path_pos"}))
+  return pd.concat(out, ignore_index=True)
 
 
 # ---------------------------------------------------------------------------
@@ -129,21 +176,30 @@ def haversine_m(lat1, lon1, lat2, lon2):
   return 2 * r * np.arcsin(np.sqrt(a))
 
 
-def next_stop_index(bus, stops):
-  """Chỉ số (trong bảng stops của lộ trình) của trạm xe SẮP tới."""
+def locate_bus(bus, stops):
+  """Xác định trạm SẮP tới của xe và phần quãng đường còn lại của đoạn đang chạy.
+
+  Chiếu vị trí xe lên lộ trình (điểm dim_paths gần nhất), so với vị trí các trạm trên lộ trình
+  (path_pos). Trả về (chỉ số trạm kế tiếp, tỉ lệ còn lại của đoạn trạm trước -> trạm kế tiếp).
+  """
   if bus["status"] == "AT_STOP" and bus["stop_id"] > 0:
     hit = np.flatnonzero(stops["stop_id"].to_numpy() == bus["stop_id"])
     if len(hit):
-      return int(hit[0]) + 1  # đang đứng ở trạm này -> trạm sau là trạm kế tiếp
-  d = haversine_m(bus["latitude"], bus["longitude"], stops["lat"].to_numpy(), stops["lng"].to_numpy())
-  i = int(np.argmin(d))
-  if i + 1 < len(stops):
-    # Nếu xe gần trạm i+1 hơn khoảng cách (i -> i+1) thì xe đã qua trạm i
-    d_next = d[i + 1]
-    d_seg = haversine_m(stops.at[i, "lat"], stops.at[i, "lng"], stops.at[i + 1, "lat"], stops.at[i + 1, "lng"])
-    if d_next < d_seg:
-      return i + 1
-  return i
+      return int(hit[0]) + 1, 1.0  # đang đứng ở trạm -> trạm sau, còn nguyên đoạn
+  path = stops.attrs.get("path")
+  pos = stops["path_pos"].to_numpy()
+  if path is None:
+    d = haversine_m(bus["latitude"], bus["longitude"], stops["lat"].to_numpy(), stops["lng"].to_numpy())
+    return int(np.argmin(d)), 1.0
+  lat, lng, cum = path
+  bus_pos = int(np.argmin(haversine_m(bus["latitude"], bus["longitude"], lat, lng)))
+  j = int(np.searchsorted(pos, bus_pos, side="right"))  # trạm đầu tiên nằm SAU vị trí xe
+  if j == 0 or j >= len(stops):
+    return j, 1.0
+  seg_len = cum[int(pos[j])] - cum[int(pos[j - 1])]
+  remain = cum[int(pos[j])] - cum[bus_pos]
+  frac = float(np.clip(remain / seg_len, 0.0, 1.0)) if seg_len > 0 else 1.0
+  return j, frac
 
 
 def time_context(now_local):
@@ -162,18 +218,26 @@ def build_bus_rows(buses, network, max_stops_ahead):
     stops = network.get((int(bus["route_id"]), int(bus["route_var_id"])))
     if stops is None or len(stops) < 2:
       continue
-    j = next_stop_index(bus, stops)
+    j, frac = locate_bus(bus, stops)
     if j >= len(stops):
       continue  # xe đã tới trạm cuối
     for k, idx in enumerate(range(j, min(len(stops), j + max_stops_ahead)), start=1):
       to = stops.iloc[idx]
       frm = stops.iloc[idx - 1] if idx > 0 else to
-      if k == 1:  # đoạn đầu: từ vị trí hiện tại của xe tới trạm kế tiếp
+      if idx == 0:  # xe chưa tới trạm đầu tuyến
         dist = float(haversine_m(bus["latitude"], bus["longitude"], to["lat"], to["lng"]))
       else:
+        # Luôn dùng khoảng cách CẢ đoạn trạm -> trạm (giống dữ liệu train), rồi nhân với
+        # phần còn lại `frac` ở đoạn đầu. Đưa thẳng khoảng cách "xe -> trạm" vào mô hình
+        # sẽ tạo tổ hợp đặc trưng chưa từng thấy khi train (đoạn dài nhưng khoảng cách ngắn).
         dist = float(haversine_m(frm["lat"], frm["lng"], to["lat"], to["lng"]))
+      # Quãng đường THẬT dọc lộ trình giữa 2 trạm (dùng cho đoạn chưa có trong dữ liệu train)
+      path = stops.attrs.get("path")
+      path_dist = (float(path[2][int(to["path_pos"])] - path[2][int(frm["path_pos"])])
+                   if path is not None and idx > 0 else dist)
       rows.append({
           "vehicle_id": bus["vehicle_id"], "k": k, "bus_load": bus.get("passenger_load", 0),
+          "frac": frac if k == 1 else 1.0, "path_dist_m": max(path_dist, dist),
           "route_id": int(bus["route_id"]), "route_var_id": int(bus["route_var_id"]),
           "route_no": to["route_no"], "stop_id": int(to["stop_id"]),
           "from_stop_id": int(frm["stop_id"]), "to_stop_id": int(to["stop_id"]),
@@ -186,6 +250,39 @@ def build_bus_rows(buses, network, max_stops_ahead):
   return pd.DataFrame(rows)
 
 
+def predict_passengers(rows, passenger, max_load=80):
+  """Dự báo khách lên/xuống tại từng trạm phía trước.
+
+  Nếu mô hình dùng avg_load_before (số khách trên xe trước khi tới trạm) thì dự báo TUẦN TỰ
+  theo k: trạm 1 dùng số khách hiện tại của xe; trạm k+1 dùng
+  load_k + lên_k - xuống_k (giá trị dự báo), giống cách simulator cập nhật tải.
+  """
+  feats, cats, models = passenger["features"], passenger["categories"], passenger["models"]
+  rows = rows.sort_values(["vehicle_id", "k"]).reset_index(drop=True)
+  if "avg_load_before" not in feats:
+    px, _ = fe.extract_spatial_features(rows[feats], cats)
+    rows["predicted_boarding"] = models["boarding"].predict(px)
+    rows["predicted_alighting"] = models["alighting"].predict(px)
+    return rows
+
+  rows["avg_load_before"] = np.nan
+  rows["predicted_boarding"] = np.nan
+  rows["predicted_alighting"] = np.nan
+  load = rows.loc[rows["k"] == 1].set_index("vehicle_id")["bus_load"].astype(float)
+  for k in range(1, int(rows["k"].max()) + 1):
+    idx = rows.index[rows["k"] == k]
+    cur = rows.loc[idx]
+    rows.loc[idx, "avg_load_before"] = cur["vehicle_id"].map(load).to_numpy()
+    px, _ = fe.extract_spatial_features(rows.loc[idx, feats], cats)
+    b = models["boarding"].predict(px)
+    a = np.minimum(models["alighting"].predict(px), rows.loc[idx, "avg_load_before"].to_numpy())
+    rows.loc[idx, "predicted_boarding"] = b
+    rows.loc[idx, "predicted_alighting"] = a
+    new_load = np.clip(rows.loc[idx, "avg_load_before"].to_numpy() + b - a, 0, max_load)
+    load = pd.Series(new_load, index=cur["vehicle_id"].to_numpy())
+  return rows
+
+
 def predict_rows(rows, passenger, eta, now_local):
   """Gắn dự báo khách lên/xuống, thời gian chạy đoạn, dwell và ETA cộng dồn cho từng dòng."""
   ctx = time_context(now_local)
@@ -195,18 +292,23 @@ def predict_rows(rows, passenger, eta, now_local):
 
   # --- Mô hình 1: khách lên/xuống tại trạm ---
   rows = rows.merge(passenger["hist_lookup"], on=["route_id", "route_var_id", "stop_id"], how="left")
-  if "avg_load_before" in passenger["features"]:
-    rows["avg_load_before"] = rows["bus_load"]  # xấp xỉ: số khách trên xe hiện tại
-  px, _ = fe.extract_spatial_features(rows[passenger["features"]], passenger["categories"])
-  rows["predicted_boarding"] = passenger["models"]["boarding"].predict(px)
-  rows["predicted_alighting"] = passenger["models"]["alighting"].predict(px)
+  rows = predict_passengers(rows, passenger)
 
   # --- Mô hình 2: thời gian chạy từng đoạn ---
   seg_key = ["route_id", "route_var_id", "from_stop_id", "to_stop_id"]
   rows = rows.merge(eta["hist_speed"], on=seg_key, how="left")
   rows = rows.merge(eta["hist_speed_rush"], on=seg_key + ["is_rush_hour"], how="left")
   sx, _ = fe.extract_spatial_features(rows[eta["features"]], eta["categories"])
-  rows["pred_travel_s"] = np.clip(eta["segment_model"].predict(sx), 0, None)
+  pred = np.clip(eta["segment_model"].predict(sx), 0, None)
+  # Đoạn chưa từng xuất hiện khi train (không có hist_speed_seg), vd tuyến liên tỉnh chỉ có
+  # 2 trạm cách nhau ~70km: mô hình cây không ngoại suy được -> dùng quãng đường dọc lộ trình
+  # chia vận tốc trung vị theo giờ cao điểm.
+  unseen = rows["hist_speed_seg"].isna().to_numpy()
+  if unseen.any():
+    v = rows["is_rush_hour"].map(eta.get("fallback_speed_ms", {})).fillna(eta["default_speed_ms"])
+    pred = np.where(unseen, rows["path_dist_m"] / v, pred)
+  rows["pred_travel_s"] = pred * rows["frac"]
+  rows["used_fallback"] = unseen.astype(int)
 
   # --- Dwell ở trạm trung gian + ETA cộng dồn ---
   x = rows[["predicted_boarding", "predicted_alighting"]].to_numpy(float)

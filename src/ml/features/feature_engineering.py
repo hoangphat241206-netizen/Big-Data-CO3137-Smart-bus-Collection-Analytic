@@ -183,12 +183,15 @@ def build_passenger_dataset(df):
 def clean_segments(df):
   """Loại các dòng segment bất thường trước khi huấn luyện ETA.
 
-  - stops_skipped != 0 : cặp trạm không liền kề (âm = thứ tự ngược, do stop_id lặp
-    trong 1 lượt hoặc thứ tự trạm lệch so với đường đi) -> nhãn không còn là "1 đoạn".
+  - stops_skipped != 0 : cặp trạm không liền kề -> nhãn không còn là "1 đoạn".
+    Từ bản Gold mới, stops_skipped tính theo thứ tự HÌNH HỌC trên lộ trình (stop_geo_order),
+    và is_sequential = 0 đánh dấu đoạn có thứ tự ghé trạm ngược (~0,3%).
   - Vận tốc suy ra ngoài [2, 90] km/h : không hợp lý về vật lý.
   """
   speed = df["distance_m"] / df["travel_seconds"] * 3.6
   mask = (df["stops_skipped"] == 0) & speed.between(2, 90) & (df["travel_seconds"] > 0)
+  if "is_sequential" in df.columns:
+    mask &= df["is_sequential"] == 1
   return df[mask].copy(), int((~mask).sum())
 
 

@@ -1,100 +1,100 @@
 {
   "segment_baseline": {
-    "MAE": 15.636482197918816,
-    "RMSE": 95.57928920604282,
-    "R2": 0.8414195930842239,
-    "WAPE": 0.21679339328244762
+    "MAE": 15.649281440617042,
+    "RMSE": 95.20715122658677,
+    "R2": 0.841357701423197,
+    "WAPE": 0.21722025204362272
   },
   "segment_lightgbm": {
-    "MAE": 7.92307581658517,
-    "RMSE": 27.020485159721947,
-    "R2": 0.9873261599972416,
-    "WAPE": 0.10985018687516666
+    "MAE": 7.861146915984296,
+    "RMSE": 26.668653536477525,
+    "R2": 0.9875525029658966,
+    "WAPE": 0.10911685120634694
   },
   "segment_feature_importance": {
-    "distance_m": 0.5548,
-    "hist_speed_seg_rush": 0.1477,
-    "route_var_distance_m": 0.09,
-    "hist_speed_seg": 0.0739,
-    "from_stop_order": 0.0394,
-    "zone": 0.0277,
-    "route_var_running_time_min": 0.0182,
-    "hour_sin": 0.0144,
-    "hour_cos": 0.012,
-    "is_outbound": 0.0102,
-    "is_rush_hour": 0.0085,
-    "from_stop_type": 0.0028,
-    "day_of_week": 0.0004,
-    "is_weekend": 0.0
+    "distance_m": 0.5585,
+    "hist_speed_seg_rush": 0.1376,
+    "route_var_distance_m": 0.1002,
+    "hist_speed_seg": 0.061,
+    "from_stop_order": 0.0429,
+    "zone": 0.0311,
+    "route_var_running_time_min": 0.0194,
+    "hour_cos": 0.0146,
+    "hour_sin": 0.0136,
+    "is_outbound": 0.0106,
+    "is_rush_hour": 0.0081,
+    "from_stop_type": 0.0019,
+    "day_of_week": 0.0003,
+    "is_weekend": 0.0001
   },
   "dwell_linear": {
     "MAE": 1.2472634903519486,
-    "RMSE": 1.3955425885119057,
+    "RMSE": 1.3955425885119055,
     "R2": 0.9631482427190802,
     "WAPE": 0.06414976814004777
   },
   "eta_dwell_from_actual_passengers": {
     "1": {
-      "MAE_s": 11.341824891032491,
-      "mean_actual_s": 141.21726822363766,
-      "n_trips": 1413
+      "MAE_s": 10.469404825228699,
+      "mean_actual_s": 135.5006587615283,
+      "n_trips": 1518
     },
     "3": {
-      "MAE_s": 16.581372854432157,
-      "mean_actual_s": 318.2867383512545,
-      "n_trips": 1395
+      "MAE_s": 15.466003528190166,
+      "mean_actual_s": 311.61,
+      "n_trips": 1500
     },
     "5": {
-      "MAE_s": 19.86090452245279,
-      "mean_actual_s": 491.15244347191833,
-      "n_trips": 1371
+      "MAE_s": 19.31999361158741,
+      "mean_actual_s": 487.6388888888889,
+      "n_trips": 1476
     },
     "10": {
-      "MAE_s": 32.028245744931525,
-      "mean_actual_s": 949.0919199406968,
-      "n_trips": 1349
+      "MAE_s": 32.388058035536304,
+      "mean_actual_s": 946.8053645116919,
+      "n_trips": 1454
     },
     "20": {
-      "MAE_s": 58.48080849460319,
-      "mean_actual_s": 1793.5883280757098,
-      "n_trips": 1268
+      "MAE_s": 60.300196931642,
+      "mean_actual_s": 1800.09904622157,
+      "n_trips": 1363
     },
     "30": {
-      "MAE_s": 68.9297073959493,
-      "mean_actual_s": 2558.546775658492,
-      "n_trips": 1101
+      "MAE_s": 69.30574393566705,
+      "mean_actual_s": 2557.376279863481,
+      "n_trips": 1172
     }
   },
   "eta_dwell_from_predicted_passengers": {
     "1": {
-      "MAE_s": 11.341824891032491,
-      "mean_actual_s": 141.21726822363766,
-      "n_trips": 1413
+      "MAE_s": 10.469404825228699,
+      "mean_actual_s": 135.5006587615283,
+      "n_trips": 1518
     },
     "3": {
-      "MAE_s": 17.72325426459266,
-      "mean_actual_s": 318.2867383512545,
-      "n_trips": 1395
+      "MAE_s": 16.407533861471464,
+      "mean_actual_s": 311.61,
+      "n_trips": 1500
     },
     "5": {
-      "MAE_s": 21.598953178855425,
-      "mean_actual_s": 491.15244347191833,
-      "n_trips": 1371
+      "MAE_s": 20.852645210623507,
+      "mean_actual_s": 487.6388888888889,
+      "n_trips": 1476
     },
     "10": {
-      "MAE_s": 34.73630225488265,
-      "mean_actual_s": 949.0919199406968,
-      "n_trips": 1349
+      "MAE_s": 34.28258874949308,
+      "mean_actual_s": 946.8053645116919,
+      "n_trips": 1454
     },
     "20": {
-      "MAE_s": 61.775232906165165,
-      "mean_actual_s": 1793.5883280757098,
-      "n_trips": 1268
+      "MAE_s": 62.6192725275473,
+      "mean_actual_s": 1800.09904622157,
+      "n_trips": 1363
     },
     "30": {
-      "MAE_s": 72.2874197338071,
-      "mean_actual_s": 2558.546775658492,
-      "n_trips": 1101
+      "MAE_s": 71.6543586508813,
+      "mean_actual_s": 2557.376279863481,
+      "n_trips": 1172
     }
   }
 }
