@@ -478,7 +478,8 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({
                       {st.route_count}
                     </td>
                     <td className="font-mono-num py-2.5 pl-2 text-right font-semibold text-[#0F172A]">
-                      {st.estimated_boarding.toLocaleString('vi-VN')}
+                      {/* {(st.estimated_boarding).toLocaleString('vi-VN')} */}
+                      {(st.estimated_boarding ?? 0).toLocaleString('vi-VN')}
                     </td>
                   </tr>
                 ))}

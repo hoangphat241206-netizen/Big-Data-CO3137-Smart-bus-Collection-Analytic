@@ -21,6 +21,7 @@ import {
 } from './services/api';
 import { Sidebar } from './components/Sidebar';
 import { TopBar } from './components/TopBar';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { LiveMapPage } from './pages/LiveMapPage';
 import { AnalyticsPage } from './pages/AnalyticsPage';
 import { MLInsightsPage } from './pages/MLInsightsPage';
@@ -46,18 +47,18 @@ export const App: React.FC = () => {
     const mode = await detectConnectionMode(forceReconnect);
     setConnectionMode(mode);
 
-    const [rList, sList, anData, mlData, benchData] = await Promise.all([
+    const [rRes, sRes, anRes, mlRes, benchRes] = await Promise.allSettled([
       fetchRoutes(),
       fetchCityStops(),
       fetchAnalyticsBundle(),
       fetchMLMetrics(),
       fetchSparkBenchmark(),
     ]);
-    setRoutes(rList);
-    setCityStops(sList);
-    setAnalytics(anData);
-    setMlMetrics(mlData);
-    setBenchmark(benchData);
+    if (rRes.status === 'fulfilled') setRoutes(rRes.value);
+    if (sRes.status === 'fulfilled') setCityStops(sRes.value);
+    if (anRes.status === 'fulfilled') setAnalytics(anRes.value);
+    if (mlRes.status === 'fulfilled') setMlMetrics(mlRes.value);
+    if (benchRes.status === 'fulfilled') setBenchmark(benchRes.value);
   }, []);
 
   useEffect(() => {
@@ -135,27 +136,29 @@ export const App: React.FC = () => {
         />
 
         <main className="flex-1 px-4 pb-6 pt-1 sm:px-6">
-          {activePage === 'map' && (
-            <LiveMapPage
-              routes={routes}
-              cityStops={cityStops}
-              heatmapPoints={analytics?.heatmap_points || []}
-              liveBuses={liveBuses}
-              globalSearch={globalSearch}
-              initialStatusFilter={mapStatusIntent}
-              onGoToAnalytics={() => setActivePage('analytics')}
-            />
-          )}
+          <ErrorBoundary key={activePage}>
+            {activePage === 'map' && (
+              <LiveMapPage
+                routes={routes}
+                cityStops={cityStops}
+                heatmapPoints={analytics?.heatmap_points || []}
+                liveBuses={liveBuses}
+                globalSearch={globalSearch}
+                initialStatusFilter={mapStatusIntent}
+                onGoToAnalytics={() => setActivePage('analytics')}
+              />
+            )}
 
-          {activePage === 'analytics' && (
-            <AnalyticsPage analytics={analytics} liveBuses={liveBuses} />
-          )}
+            {activePage === 'analytics' && (
+              <AnalyticsPage analytics={analytics} liveBuses={liveBuses} />
+            )}
 
-          {activePage === 'ml' && <MLInsightsPage metrics={mlMetrics} />}
+            {activePage === 'ml' && <MLInsightsPage metrics={mlMetrics} />}
 
-          {activePage === 'pipeline' && (
-            <PipelineMonitorPage benchmark={benchmark} liveBuses={liveBuses} />
-          )}
+            {activePage === 'pipeline' && (
+              <PipelineMonitorPage benchmark={benchmark} liveBuses={liveBuses} />
+            )}
+          </ErrorBoundary>
         </main>
       </div>
     </div>

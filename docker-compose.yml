@@ -20,6 +20,15 @@ services:
       KAFKA_INTER_BROKER_LISTENER_NAME: 'PLAINTEXT'
       KAFKA_CONTROLLER_LISTENER_NAMES: 'CONTROLLER'
       CLUSTER_ID: 'MkU3OEVBNTcwNTJENDM2Qk'
+      KAFKA_NUM_PARTITIONS: 4
+      KAFKA_LOG_RETENTION_HOURS: 24
+      KAFKA_LOG_RETENTION_BYTES: 1073741824
+    healthcheck:
+      test: ["CMD-SHELL", "kafka-broker-api-versions --bootstrap-server localhost:9092 || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
     networks:
       - bus-net
 
@@ -32,7 +41,8 @@ services:
       KAFKA_CLUSTERS_0_NAME: local
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
     depends_on:
-      - kafka
+      kafka:
+        condition: service_healthy
     networks:
       - bus-net
 
@@ -46,13 +56,18 @@ services:
       MINIO_ROOT_USER: minioadmin
       MINIO_ROOT_PASSWORD: minioadminpassword
     command: server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9000/minio/health/live || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     volumes:
       - minio_data:/data
     networks:
       - bus-net
 
   spark-master:
-    image: bitnami/spark:3.5.0
+    image: bitnamilegacy/spark:3.5.0
     container_name: bus-spark-master
     environment:
       - SPARK_MODE=master
@@ -67,7 +82,7 @@ services:
       - bus-net
 
   spark-worker:
-    image: bitnami/spark:3.5.0
+    image: bitnamilegacy/spark:3.5.0
     container_name: bus-spark-worker
     environment:
       - SPARK_MODE=worker
@@ -91,6 +106,11 @@ services:
       POSTGRES_USER: busadmin
       POSTGRES_PASSWORD: buspassword
       POSTGRES_DB: smart_bus_db
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U busadmin -d smart_bus_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./docker/postgres/init_db.sql:/docker-entrypoint-initdb.d/init_db.sql:ro

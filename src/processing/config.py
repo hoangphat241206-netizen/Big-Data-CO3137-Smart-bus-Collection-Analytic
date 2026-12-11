@@ -107,8 +107,14 @@ def get_spark_session(
       .config("spark.sql.sources.partitionOverwriteMode", "dynamic")
       .config("spark.sql.autoBroadcastJoinThreshold", bc_threshold)
   )
+  """
+  [CODE CŨ]
   if os.getenv("SPARK_DRIVER_MEMORY"):
     builder = builder.config("spark.driver.memory", os.environ["SPARK_DRIVER_MEMORY"])
+  """
+  # [CODE MỚI] Đặt mặc định 4g cho driver để tránh OOM khi chạy local[*] với file 5.8GB
+  driver_memory = os.getenv("SPARK_DRIVER_MEMORY", "4g")
+  builder = builder.config("spark.driver.memory", driver_memory)
   if packages:
     builder = builder.config("spark.jars.packages", ",".join(packages))
 
@@ -119,6 +125,7 @@ def get_spark_session(
         .config("spark.hadoop.fs.s3a.secret.key", MINIO_SECRET_KEY)
         .config("spark.hadoop.fs.s3a.path.style.access", "true")
         .config("spark.hadoop.fs.s3a.connection.ssl.enabled", str(MINIO_SECURE).lower())
+        .config("spark.hadoop.fs.s3a.fast.upload", "true")
         .config("spark.hadoop.fs.s3a.impl", "org.apache.hadoop.fs.s3a.S3AFileSystem")
     )
 

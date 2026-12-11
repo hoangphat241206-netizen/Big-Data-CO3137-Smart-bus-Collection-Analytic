@@ -33,6 +33,13 @@ def _is_rush_hour(hour: int) -> tuple[bool, float]:
   return False, 0.0
 
 
+def _estimate_stop_boarding(route_count: int, stop_type: str | None) -> tuple[float, float]:
+  """Ước lượng lượng khách lên/ngày và hệ số trạm trung chuyển (tránh lặp giữa heatmap & top_stops)."""
+  hub_bonus = 1.65 if (stop_type or "") in ("Bến xe", "Nhà chờ", "Ga Metro Số 1") else 1.0
+  est_boarding = round(route_count * (10.0 if hub_bonus > 1 else 4.2) * 14.0, 1)
+  return est_boarding, hub_bonus
+
+
 def _read_json(path: Path) -> Dict[str, Any]:
   if not path.exists():
     return {}
@@ -219,8 +226,7 @@ def get_stop_heatmap(
   for r in rows:
     stop_type = r[3] or "Trụ dừng"
     route_count = int(r[6] or 1)
-    hub_bonus = 1.65 if stop_type in ("Bến xe", "Nhà chờ", "Ga Metro Số 1") else 1.0
-    est_boarding = round(route_count * (10.0 if hub_bonus > 1 else 4.2) * 14.0, 1)
+    est_boarding, hub_bonus = _estimate_stop_boarding(route_count, stop_type)
     est_alighting = round(est_boarding * 0.93, 1)
     weight = round(min(1.0, (route_count * hub_bonus) / 28.0), 3)
     points.append({
@@ -328,6 +334,7 @@ def get_top_entities(db: Session = Depends(get_db)):
               "routes": r[5],
               "lat": float(r[6]),
               "lng": float(r[7]),
+              "estimated_boarding": _estimate_stop_boarding(int(r[4] or 1), r[3])[0],
           }
           for r in top_stops_rows
       ],

@@ -151,7 +151,9 @@ def live_buses_from_silver(snapshot_time=None):
   """
   cols = ["vehicle_id", "trip_id", "route_id", "route_var_id", "latitude", "longitude",
           "status", "stop_id", "passenger_load", "timestamp", "date"]
-  gps = fe.load_lake("silver", "fact_bus_gps", columns=cols)
+  # Lọc trước partition theo ngày để tránh nạp toàn bộ Silver (~10GB) vào RAM
+  filters = [("date", "==", snapshot_time.split()[0])] if snapshot_time else None
+  gps = fe.load_lake_filtered("silver", "fact_bus_gps", columns=cols, filters=filters)
   gps["date"] = gps["date"].astype(str)
   if snapshot_time is None:
     snapshot_time = f"{max(gps['date'].unique())} 07:30"
