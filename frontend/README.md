@@ -1,40 +1,40 @@
-# HƯỚNG DẪN XÂY DỰNG WEB GIS DASHBOARD (DÀNH CHO MINH)
+# SMARTBUS HCMC — WEB GIS & BIG DATA ANALYTICS DASHBOARD
 
-Thư mục này dành cho việc phát triển giao diện Web Bản đồ số và Dashboard hiển thị dữ liệu lớn của hệ thống Smart Bus.
+Giao diện Web GIS & Dashboard phân tích dữ liệu lớn của hệ thống **Smart Bus Collection & Analytics**, xây dựng bằng **React + TypeScript + Vite + Tailwind CSS + Leaflet + Recharts**, kết nối trực tiếp tới FastAPI Backend (`src/backend/`) và hỗ trợ chế độ dữ liệu chuẩn cục bộ (`data/master/` + `results/`).
 
----
+## 4 Trang chức năng chính
+1. **Bản đồ Trực tiếp (Live GIS Map Dashboard):**
+   - Tra cứu 181 tuyến TP.HCM, tự động nạp biến thể **Lượt đi / Lượt về** từ `dim_route_vars` (kèm cự ly km, thời gian kế hoạch, số xe live, timeline trạm theo `stop_order`).
+   - Vẽ polyline lộ trình (`dim_paths`), trạm dừng (`dim_stops`, tự gom cụm khi xem toàn TP.HCM), lớp phủ Heatmap mật độ trạm, và icon xe buýt trực tiếp (`/api/buses/live`, polling 2.5s có nút Tạm dừng/Tiếp tục) xoay theo `heading` và tô màu theo trạng thái (`MOVING`, `AT_STOP`, `CONGESTED`).
+   - Drawer chi tiết khi bấm vào **Trạm** (địa chỉ đầy đủ, loại trạm, hỗ trợ khuyết tật, các tuyến đi qua, bảng **ETA đếm ngược** đa tuyến + dự báo khách lên/xuống từ LightGBM) hoặc **Xe** (biển số, tuyến, vận tốc, góc hướng, thanh tải `passenger_load / 80`).
+2. **Phân tích Lưu lượng & Heatmap (Analytics Dashboard):**
+   - Biểu đồ lưu lượng hành khách theo khung giờ `0h–23h` nổi bật 2 khung giờ cao điểm (`07:00–08:30`, `16:30–18:30`), chế độ so sánh Cao điểm vs Giờ thường.
+   - Bản đồ Heatmap mật độ trạm đông khách có lọc Quận/Huyện và chuyển tiêu chí (Lượng khách / Số tuyến).
+   - Biểu đồ phân bố Quận/Huyện, Top trạm trung chuyển, Top tuyến và bảng điểm nghẽn `CONGESTED`.
+3. **Chi tiết AI & Đánh giá Mô hình (ML Insights):**
+   - Trực quan hóa kết quả thực từ `results/ml_passenger_metrics.json`, `results/ml_eta_metrics.json` và `results/ml_inference_eval.json`: LightGBM vs Baseline, Feature Importance (Gain), sai số ETA cộng dồn 1→30 trạm tách biệt Nội thành (≤ 40 km) và Liên tỉnh (> 40 km).
+4. **Trạng thái Hệ thống & Benchmark Spark (Pipeline Monitor):**
+   - KPI trực tiếp toàn mạng + cấu hình nút đo (`results/system_info.json`).
+   - Biểu đồ mở rộng Batch (S/M/L/XL tới 58,19 triệu dòng), tinh chỉnh cấu hình (Shuffle, Broadcast, Cache, Nén Parquet), Streaming 100→10.000 tin/s và thư viện 6 ảnh biểu đồ gốc từ `results/figures/`.
 
-## 1. MỤC TIÊU CẦN ĐẠT ĐƯỢC (CHƯƠNG 5 BÁO CÁO)
-1. **Bản đồ số TP.HCM:** Vẽ lộ trình các tuyến xe buýt (`dim_paths`) và các điểm dừng trạm (`dim_stops`).
-2. **Theo dõi xe buýt trực tiếp:** Hiển thị icon các xe buýt đang di chuyển với vị trí lấy từ API `/api/buses/live` (cập nhật 1–3s một lần).
-3. **Popup thông tin trạm dừng:** Khi người dùng bấm vào một trạm:
-   - Hiển thị tên trạm, loại trạm (`Bến xe`, `Nhà chờ`), danh sách tuyến đi qua.
-   - Hiển thị thời gian xe buýt sắp tới trạm (**ETA đếm ngược**) lấy từ API `/api/stops/{stop_id}/predictions`.
-   - Hiển thị dự báo số khách lên (`predicted_boarding`) và khách xuống (`predicted_alighting`).
-4. **Biểu đồ phân tích:** Biểu đồ lượng khách theo khung giờ và Heatmap mật độ trạm đông khách.
+## Cách chạy
 
----
+### 1. Chạy Backend FastAPI (từ thư mục gốc dự án)
+```bash
+uvicorn src.backend.main:app --reload --port 8000
+```
 
-## 2. LỰA CHỌN CÔNG NGHỆ KHUYẾN NGHỊ (CHỌN 1 TRONG 2)
+### 2. Chạy Frontend (từ thư mục `frontend/`)
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Truy cập: `http://localhost:5173` (tự động proxy `/api` và `/health` sang `http://localhost:8000`; nếu Backend chưa bật, giao diện tự động dùng bộ dữ liệu thật 181 tuyến sinh từ `data/master/` & `results/`).
 
-### Lựa chọn 1: Streamlit + Folium / PyDeck (Nhanh nhất cho sinh viên Data)
-- **Ưu điểm:** Viết 100% bằng Python, tích hợp sẵn thư viện vẽ bản đồ và biểu đồ, hoàn thành chỉ trong 1–2 ngày.
-- **Cách khởi tạo:**
-  ```bash
-  # Cài đặt
-  pip install streamlit folium streamlit-folium plotly
-  
-  # Tạo file frontend/app.py và chạy:
-  streamlit run frontend/app.py
-  ```
-
-### Lựa chọn 2: ReactJS / Next.js + Leaflet / Mapbox (Chuyên nghiệp cho Web Developer)
-- **Ưu điểm:** Hiệu năng mượt mà, tùy biến UI cao cấp, phù hợp nếu Minh mạnh về Web Frontend.
-- **Cách khởi tạo:**
-  ```bash
-  cd frontend
-  npx create-react-app . # hoặc npm create vite@latest .
-  npm install leaflet react-leaflet axios lucide-react
-  npm start
-  ```
-  - Kết nối tới FastAPI backend tại: `http://localhost:8000`
+### 3. Build production
+```bash
+cd frontend
+npm run build
+npm run preview
+```
