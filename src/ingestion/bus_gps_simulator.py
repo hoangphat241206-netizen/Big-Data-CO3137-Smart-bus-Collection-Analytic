@@ -10,12 +10,6 @@ import click
 import pandas as pd
 
 # ================= CẤU HÌNH MẶC ĐỊNH =================
-"""
-[CODE CŨ]
-DEFAULT_INPUT_DIR = "hcm_bus_csv"
-DEFAULT_OUTPUT_CSV = "hcm_bus_csv/fact_bus_gps_history.csv"
-"""
-# [CODE MỚI] Cập nhật đường dẫn theo cấu trúc thư mục chuẩn của dự án
 DEFAULT_INPUT_DIR = os.path.join("data", "master")
 DEFAULT_OUTPUT_CSV = os.path.join("data", "history", "fact_bus_gps_history.csv")
 PING_INTERVAL_SECONDS = 5  # Chu kỳ gửi GPS: 5 giây/lần
@@ -223,7 +217,9 @@ def run_batch_csv_generator(grouped_paths, num_days, trips_per_day, output_csv):
       "passengers_alighting",
       "passenger_load",
   ]
-  base_date = datetime(2026, 10, 1, 5, 0, 0)
+  # Sinh đủ num_days ngày, kết thúc đúng vào ngày hiện tại (05:00 sáng)
+  today_5am = datetime.now().replace(hour=5, minute=0, second=0, microsecond=0)
+  base_date = today_5am - timedelta(days=max(0, num_days - 1))
   total_rows = 0
 
   # Đảm bảo thư mục lưu file tồn tại

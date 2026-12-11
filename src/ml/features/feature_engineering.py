@@ -67,15 +67,11 @@ SEGMENT_FEATURES = [
 # ---------------------------------------------------------------------------
 # Đọc dữ liệu Gold (local hoặc MinIO)
 # ---------------------------------------------------------------------------
-def load_lake(layer, name, columns=None):
-  """Đọc 1 bảng Parquet của data lake (bronze/silver/gold) thành pandas DataFrame.
-
-  STORAGE_MODE=local -> data/lake/<layer>/<name>
-  STORAGE_MODE=s3a   -> s3a://<layer>/<name> trên MinIO (đọc bằng pyarrow, không cần Spark)
-  """
+def _read_lake_parquet(layer, name, columns=None, filters=None):
+  """Đọc bảng Parquet từ local hoặc MinIO S3A, hỗ trợ lọc partition."""
   path = config.layer_path(layer, name)
   if config.STORAGE_MODE == "local":
-    return pd.read_parquet(path, columns=columns)
+    return pd.read_parquet(path, columns=columns, filters=filters)
 
   from pyarrow import fs
   import pyarrow.parquet as pq
@@ -85,7 +81,23 @@ def load_lake(layer, name, columns=None):
       endpoint_override=config.MINIO_ENDPOINT.split("://")[-1],
       scheme="https" if config.MINIO_SECURE else "http",
   )
-  return pq.read_table(path.replace("s3a://", ""), filesystem=s3, columns=columns).to_pandas()
+  return pq.read_table(
+      path.replace("s3a://", ""), filesystem=s3, columns=columns, filters=filters
+  ).to_pandas()
+
+
+def load_lake(layer, name, columns=None):
+  """Đọc 1 bảng Parquet của data lake (bronze/silver/gold) thành pandas DataFrame.
+
+  STORAGE_MODE=local -> data/lake/<layer>/<name>
+  STORAGE_MODE=s3a   -> s3a://<layer>/<name> trên MinIO (đọc bằng pyarrow, không cần Spark)
+  """
+  return _read_lake_parquet(layer, name, columns=columns)
+
+
+def load_lake_filtered(layer, name, columns=None, filters=None):
+  """Đọc bảng Parquet có đẩy bộ lọc partition xuống PyArrow/Pandas để tiết kiệm RAM."""
+  return _read_lake_parquet(layer, name, columns=columns, filters=filters)
 
 
 def load_gold(name, columns=None):

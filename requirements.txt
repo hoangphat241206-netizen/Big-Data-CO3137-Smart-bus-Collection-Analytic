@@ -1,6 +1,6 @@
 # Ingestion & CLI (Phát)
 requests>=2.31.0
-pandas>=2.0.0
+pandas>=2.0.0,<3.0.0
 click>=8.1.0
 python-dotenv>=1.0.0
 
@@ -11,7 +11,7 @@ kafka-python-ng>=2.2.2
 minio>=7.2.0
 
 # Big Data Processing (Nhật)
-pyspark>=3.5.0
+pyspark==3.5.0
 
 # Machine Learning & Data Science (Nguyên)
 numpy>=1.24.0

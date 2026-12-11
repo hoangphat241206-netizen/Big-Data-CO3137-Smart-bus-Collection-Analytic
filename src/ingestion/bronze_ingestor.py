@@ -106,7 +106,7 @@ def main():
     client = get_minio_client()
     ensure_buckets_exist(client)
     upload_master_data(client)
-    # upload_history_data(client)  # Có thể bật khi cần upload file lớn
+    upload_history_data(client)  # Có thể bật khi cần upload file lớn
     print("\n[✓] Hoàn tất nạp dữ liệu tầng Bronze lên MinIO!\n")
   except Exception as e:
     print(f"[X] Quá trình Ingest Bronze thất bại: {e}")
