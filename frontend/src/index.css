@@ -1,0 +1,204 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+:root {
+  --bg-canvas: #edf2f8;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f4f7fc;
+  --bg-pill: #eaf1fe;
+
+  --ink-primary: #0f172a;
+  --ink-secondary: #334155;
+  --ink-muted: #64748b;
+  --ink-soft: #94a3b8;
+
+  --accent-blue: #2b6ff4;
+  --accent-blue-hover: #1e5be0;
+  --accent-blue-tint: #eaf1fe;
+
+  --accent-lime: #85d324;
+  --accent-lime-dark: #386b08;
+  --accent-lime-tint: #eef9dc;
+
+  --accent-amber: #f59e0b;
+  --accent-amber-dark: #925300;
+  --accent-amber-tint: #fef4e0;
+
+  --accent-coral: #ef4444;
+  --accent-coral-dark: #b91c1c;
+  --accent-coral-tint: #fdecec;
+
+  --border-hairline: rgba(15, 23, 42, 0.065);
+  --border-strong: rgba(15, 23, 42, 0.12);
+
+  --shadow-card: 0 4px 20px -6px rgba(15, 35, 75, 0.055), 0 1px 2px rgba(15, 35, 75, 0.03);
+  --shadow-card-hover: 0 12px 28px -10px rgba(15, 35, 75, 0.11), 0 2px 6px rgba(15, 35, 75, 0.04);
+  --shadow-blue-pill: 0 6px 16px -4px rgba(43, 111, 244, 0.36);
+
+  --r-card: 22px;
+  --r-panel: 16px;
+  --r-control: 12px;
+  --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-mono-num {
+  font-family: "JetBrains Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bento Card — matches GLOBALRIDE energy + taste-skill restraint */
+.bento-card {
+  background: var(--bg-surface);
+  border-radius: var(--r-card);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-card);
+}
+
+.bento-card-interactive {
+  background: var(--bg-surface);
+  border-radius: var(--r-card);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-card);
+  transition: transform 180ms var(--ease-ui), box-shadow 180ms var(--ease-ui), border-color 180ms var(--ease-ui);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bento-card-interactive:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
+    border-color: rgba(43, 111, 244, 0.18);
+  }
+}
+
+/* Tactile button step & press (taste-skill motion.md) */
+.ui-btn {
+  transition: transform 150ms var(--ease-ui), background-color 150ms var(--ease-ui), border-color 150ms var(--ease-ui), color 150ms var(--ease-ui);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ui-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+}
+
+.ui-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+  transition-duration: 90ms;
+}
+
+/* Focus ring (taste-skill system.md: crisp 2px, no animation) */
+:where(button, a, input, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
+/* Subtle live dot pulse (only on single live status indicator) */
+@keyframes liveRing {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+.live-pulse-ring {
+  animation: liveRing 2.4s linear infinite;
+}
+
+/* Clean custom scrollbars */
+.soft-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.soft-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.soft-scroll::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.24);
+  border-radius: 999px;
+}
+.soft-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.42);
+}
+
+/* Leaflet map refinements to match clean airy light dashboard */
+.leaflet-container {
+  font-family: "Manrope", sans-serif !important;
+  background: #e9eef6 !important;
+}
+
+/* Soft cool neutral cartographic wash on free OSM tiles (matching GLOBALRIDE minimal light map) */
+.leaflet-tile-pane {
+  filter: grayscale(88%) brightness(1.06) contrast(0.92) saturate(0.22);
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 18px !important;
+  box-shadow: 0 12px 32px -8px rgba(15, 35, 75, 0.16) !important;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+.leaflet-popup-content {
+  margin: 0 !important;
+  width: auto !important;
+}
+
+.leaflet-popup-tip {
+  box-shadow: 0 4px 12px rgba(15, 35, 75, 0.12) !important;
+}
+
+.leaflet-control-attribution {
+  font-size: 10px !important;
+  background: rgba(255, 255, 255, 0.78) !important;
+  border-radius: 8px 0 0 0;
+  padding: 2px 6px !important;
+  color: #64748b !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bento-card-interactive,
+  .ui-btn {
+    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+  }
+  .bento-card-interactive:hover,
+  .ui-btn:hover,
+  .ui-btn:active {
+    transform: none !important;
+  }
+  .live-pulse-ring {
+    animation: none !important;
+  }
+}
