@@ -60,44 +60,35 @@ SEGMENT_FEATURES = [
     "hour_sin", "hour_cos", "day_of_week", "is_weekend", "is_rush_hour",
     "distance_m", "from_stop_order", "from_stop_type", "zone",
     "is_outbound", "route_var_distance_m", "route_var_running_time_min",
-    "hist_speed_seg", "hist_speed_seg_rush",
+    "hist_speed_seg", "hist_speed_seg_rush", "hist_travel_seg", "hist_travel_seg_rush",
 ]
 
 
 # ---------------------------------------------------------------------------
 # Đọc dữ liệu Gold (local hoặc MinIO)
 # ---------------------------------------------------------------------------
-def _read_lake_parquet(layer, name, columns=None, filters=None):
-  """Đọc bảng Parquet từ local hoặc MinIO S3A, hỗ trợ lọc partition."""
-  path = config.layer_path(layer, name)
-  if config.STORAGE_MODE == "local":
-    return pd.read_parquet(path, columns=columns, filters=filters)
-
-  from pyarrow import fs
-  import pyarrow.parquet as pq
-  s3 = fs.S3FileSystem(
-      access_key=config.MINIO_ACCESS_KEY,
-      secret_key=config.MINIO_SECRET_KEY,
-      endpoint_override=config.MINIO_ENDPOINT.split("://")[-1],
-      scheme="https" if config.MINIO_SECURE else "http",
-  )
-  return pq.read_table(
-      path.replace("s3a://", ""), filesystem=s3, columns=columns, filters=filters
-  ).to_pandas()
-
-
-def load_lake(layer, name, columns=None):
+def load_lake(layer, name, columns=None, filter=None):
   """Đọc 1 bảng Parquet của data lake (bronze/silver/gold) thành pandas DataFrame.
 
   STORAGE_MODE=local -> data/lake/<layer>/<name>
   STORAGE_MODE=s3a   -> s3a://<layer>/<name> trên MinIO (đọc bằng pyarrow, không cần Spark)
+  filter: biểu thức pyarrow.dataset (vd lọc theo date/timestamp) -> chỉ đọc phần cần,
+          tránh nạp cả bảng GPS ~95 triệu dòng vào RAM.
   """
-  return _read_lake_parquet(layer, name, columns=columns)
-
-
-def load_lake_filtered(layer, name, columns=None, filters=None):
-  """Đọc bảng Parquet có đẩy bộ lọc partition xuống PyArrow/Pandas để tiết kiệm RAM."""
-  return _read_lake_parquet(layer, name, columns=columns, filters=filters)
+  import pyarrow.dataset as ds
+  path = config.layer_path(layer, name)
+  filesystem = None
+  if config.STORAGE_MODE != "local":
+    from pyarrow import fs
+    filesystem = fs.S3FileSystem(
+        access_key=config.MINIO_ACCESS_KEY,
+        secret_key=config.MINIO_SECRET_KEY,
+        endpoint_override=config.MINIO_ENDPOINT.split("://")[-1],
+        scheme="https" if config.MINIO_SECURE else "http",
+    )
+    path = path.replace("s3a://", "")
+  dataset = ds.dataset(path, format="parquet", partitioning="hive", filesystem=filesystem)
+  return dataset.to_table(columns=columns, filter=filter).to_pandas()
 
 
 def load_gold(name, columns=None):
@@ -198,10 +189,14 @@ def clean_segments(df):
   - stops_skipped != 0 : cặp trạm không liền kề -> nhãn không còn là "1 đoạn".
     Từ bản Gold mới, stops_skipped tính theo thứ tự HÌNH HỌC trên lộ trình (stop_geo_order),
     và is_sequential = 0 đánh dấu đoạn có thứ tự ghé trạm ngược (~0,3%).
-  - Vận tốc suy ra ngoài [2, 90] km/h : không hợp lý về vật lý.
+  - Vận tốc suy ra > 90 km/h hoặc thời gian chạy > 3 giờ: không hợp lý về vật lý.
+    KHÔNG đặt ngưỡng vận tốc dưới: distance_m là khoảng cách đường chim bay, có đoạn xe
+    phải đi vòng xa (1km chim bay nhưng 16km đường thật) nên "vận tốc" tính ra rất thấp
+    nhưng vẫn là dữ liệu đúng. Bản đầu tiên lọc < 2 km/h đã bỏ nhầm các đoạn này.
   """
   speed = df["distance_m"] / df["travel_seconds"] * 3.6
-  mask = (df["stops_skipped"] == 0) & speed.between(2, 90) & (df["travel_seconds"] > 0)
+  mask = ((df["stops_skipped"] == 0) & (speed <= 90) & (df["travel_seconds"] > 0)
+          & (df["travel_seconds"] <= 3 * 3600))
   if "is_sequential" in df.columns:
     mask &= df["is_sequential"] == 1
   return df[mask].copy(), int((~mask).sum())
@@ -218,7 +213,39 @@ def build_segment_dataset(df):
   # Vận tốc trung bình các chuyến TRƯỚC trên cùng đoạn (thay cho avg_speed_kmh bị rò rỉ)
   df["hist_speed_seg"] = past_mean(df, seg_key, "seg_speed_ms", order)
   df["hist_speed_seg_rush"] = past_mean(df, seg_key + ["is_rush_hour"], "seg_speed_ms", order)
+  # Thời gian chạy trung bình các chuyến trước trên cùng đoạn. Cần thiết khi đường đi thật
+  # dài hơn nhiều so với khoảng cách đường chim bay giữa 2 trạm (vd đoạn 1km chim bay nhưng
+  # xe phải vòng 16km): distance_m không phản ánh được, còn thời gian lịch sử thì có.
+  df["hist_travel_seg"] = past_mean(df, seg_key, "travel_seconds", order)
+  df["hist_travel_seg_rush"] = past_mean(df, seg_key + ["is_rush_hour"], "travel_seconds", order)
   return df
+
+
+# Cột cần đọc từ Gold (bỏ các cột chữ dài như route_name, start/end_stop_name
+# để tiết kiệm bộ nhớ: bộ chính thức có ~5 triệu dòng segment)
+PASSENGER_READ_COLS = [
+    "route_id", "route_var_id", "stop_id", "date", "hour", "day_of_week", "is_rush_hour",
+    "avg_boarding_per_visit", "avg_alighting_per_visit", "avg_load_before", "n_visits",
+    "stop_order", "stop_type", "zone", "route_count",
+    "is_outbound", "route_var_distance_m", "route_var_running_time_min",
+]
+SEGMENT_READ_COLS = [
+    "trip_id", "route_id", "route_var_id", "from_stop_id", "to_stop_id",
+    "from_stop_order", "from_stop_geo_order", "stops_skipped", "is_sequential",
+    "from_stop_type", "zone", "distance_m", "dwell_seconds", "boarding_at_from", "alighting_at_from",
+    "departure_ts", "date", "hour", "day_of_week", "is_rush_hour",
+    "is_outbound", "route_var_distance_m", "route_var_running_time_min", "travel_seconds",
+]
+
+
+def read_cols_available(name, wanted):
+  """Chỉ giữ các cột thực sự có trong bảng (Gold bản cũ có thể thiếu vài cột mới)."""
+  import pyarrow.dataset as ds
+  path = config.layer_path("gold", f"features/{name}")
+  if config.STORAGE_MODE != "local":
+    return wanted
+  have = set(ds.dataset(path, format="parquet").schema.names)
+  return [c for c in wanted if c in have]
 
 
 def passenger_feature_list(df):

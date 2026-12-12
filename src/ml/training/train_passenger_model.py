@@ -20,7 +20,7 @@ Quy trình:
 import json
 import os
 
-import joblib
+from src.ml.artifacts_io import save_bundle
 import lightgbm as lgb
 import pandas as pd
 
@@ -46,7 +46,8 @@ def baseline_predict(train, test, target):
 def train_model():
   """Hàm chính huấn luyện mô hình dự đoán hành khách."""
   print("[*] Đang huấn luyện Passenger Prediction Model (LightGBM)...")
-  raw = fe.load_gold("gold_stop_passenger_features")
+  name = "gold_stop_passenger_features"
+  raw = fe.load_gold(name, columns=fe.read_cols_available(name, fe.PASSENGER_READ_COLS))
   print(f"    Đọc {len(raw):,} dòng Gold, {raw['stop_id'].nunique():,} trạm, "
         f"{raw['date'].nunique()} ngày")
 
@@ -92,7 +93,7 @@ def train_model():
             .reset_index())
 
   os.makedirs(os.path.dirname(ARTIFACT_PATH), exist_ok=True)
-  joblib.dump({"models": models, "features": features, "categories": categories,
+  save_bundle({"models": models, "features": features, "categories": categories,
                "hist_lookup": hist}, ARTIFACT_PATH)
   os.makedirs(os.path.dirname(METRICS_PATH), exist_ok=True)
   with open(METRICS_PATH, "w", encoding="utf-8") as f:
