@@ -9,6 +9,10 @@ from src.ingestion.bus_gps_simulator import (
     calculate_bearing,
     is_rush_hour,
     simulate_trip_pings,
+    make_vehicle_id,
+    fleet_size,
+    SERVICE_HOURS,
+    MAX_TRIP_HOURS,
 )
 
 
@@ -135,3 +139,24 @@ def test_simulate_trip_pings_contract_and_constraints():
 
   # Đảm bảo đã dừng trạm ít nhất một lần
   assert at_stop_count > 0
+
+
+def test_vehicle_ids_unique_per_route_direction():
+  """Mỗi (tuyến, lượt, số xe) cho ra 1 biển số riêng; 2 lượt của cùng tuyến không trùng xe."""
+  ids = set()
+  for route_id in [1, 10, 99, 100, 101, 438]:
+    for var_idx in [1, 2]:
+      for b in range(1, 100):
+        ids.add(make_vehicle_id(route_id, var_idx, b))
+  assert len(ids) == 6 * 2 * 99
+  assert all(len(v) <= 20 for v in ids)  # vừa cột VARCHAR(20) của live_bus_status
+
+
+def test_fleet_never_runs_two_trips_at_once():
+  """Với lịch xuất bến của simulator, một xe chỉ được dùng lại sau >= MAX_TRIP_HOURS."""
+  for trips in [6, 10, 30, 60]:
+    n = fleet_size(trips)
+    headway_h = SERVICE_HOURS / trips
+    # chuyến k và k+n dùng cùng xe; trừ 5 phút do giờ xuất bến có thêm ngẫu nhiên 0-5 phút
+    if trips > n:
+      assert n * headway_h - 5 / 60 >= MAX_TRIP_HOURS - 0.1, (trips, n)

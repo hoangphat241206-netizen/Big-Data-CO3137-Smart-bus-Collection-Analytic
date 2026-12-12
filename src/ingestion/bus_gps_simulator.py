@@ -16,7 +16,37 @@ PING_INTERVAL_SECONDS = 5  # Chu kỳ gửi GPS: 5 giây/lần
 
 # Cache toàn cục lưu trữ trạm dừng phân nhóm theo (route_id, var_id)
 CACHED_STOPS = {}
+
+# Khung giờ xuất bến (05:00 -> 20:30) và độ dài tối đa 1 chuyến (kể cả tuyến liên tỉnh),
+# dùng để tính số xe cần cho mỗi lượt sao cho không xe nào chạy 2 chuyến cùng lúc.
+SERVICE_HOURS = 15.5
+MAX_TRIP_HOURS = 8.0
 # =====================================================
+
+
+def make_vehicle_id(route_id, var_idx, b):
+  """Biển số duy nhất theo (tuyến, lượt, số thứ tự xe), vd tuyến 1 lượt 2 xe 3 -> 51B-01203.
+
+  Bản cũ dùng chung 10 biển số cho cả 2 lượt của một tuyến, nên với nhiều chuyến/ngày
+  một biển số chạy nhiều chuyến cùng lúc -> bảng live_bus_status (khóa chính vehicle_id)
+  bị các chuyến ghi đè lẫn nhau. Định dạng giống bản giả lập offline của frontend (api.ts).
+  """
+  return f"51B-{route_id:02d}{var_idx}{b:02d}"
+
+
+def fleet_size(trips_per_day):
+  """Số xe mỗi lượt: chuyến thứ k dùng xe (k mod F) nên một xe chỉ được dùng lại sau
+  F * (SERVICE_HOURS / trips_per_day) giờ. Chọn F để khoảng này >= MAX_TRIP_HOURS."""
+  need = math.ceil(trips_per_day * MAX_TRIP_HOURS / SERVICE_HOURS)
+  return min(99, max(10, need))
+
+
+def var_index_map(grouped_paths):
+  """Đánh số lượt trong từng tuyến 1, 2, ... (RouteVarId gốc có thể là số lớn như 211)."""
+  vars_by_route = {}
+  for route_id, _route_no, var_id in grouped_paths:
+    vars_by_route.setdefault(route_id, set()).add(var_id)
+  return {(r, v): i + 1 for r, vs in vars_by_route.items() for i, v in enumerate(sorted(vs))}
 
 
 def haversine_m(lat1, lon1, lat2, lon2):
@@ -227,7 +257,10 @@ def run_batch_csv_generator(grouped_paths, num_days, trips_per_day, output_csv):
   if out_dir:
     os.makedirs(out_dir, exist_ok=True)
 
-  click.secho(f"[*] Bắt đầu sinh dữ liệu Batch CSV vào '{output_csv}'...", fg="cyan")
+  var_idx = var_index_map(grouped_paths)
+  n_fleet = fleet_size(trips_per_day)
+  click.secho(f"[*] Bắt đầu sinh dữ liệu Batch CSV vào '{output_csv}'"
+              f" ({n_fleet} xe/lượt)...", fg="cyan")
   with open(output_csv, mode="w", newline="", encoding="utf-8") as f:
     writer = csv.DictWriter(f, fieldnames=fieldnames)
     writer.writeheader()
@@ -235,8 +268,9 @@ def run_batch_csv_generator(grouped_paths, num_days, trips_per_day, output_csv):
     for day in range(num_days):
       current_day = base_date + timedelta(days=day)
       for (route_id, route_no, var_id), path_points in grouped_paths.items():
-        # Mỗi tuyến cấp 10 biển số xe cố định dạng 51B-xxxxx
-        buses = [f"51B-{route_id:02d}{b:03d}" for b in range(1, 11)]
+        # Mỗi lượt có đội xe riêng, đủ để không xe nào chạy 2 chuyến cùng lúc
+        buses = [make_vehicle_id(route_id, var_idx[(route_id, var_id)], b)
+                 for b in range(1, n_fleet + 1)]
 
         for trip_idx in range(trips_per_day):
           # Giờ xuất bến rải đều từ 05:00 sáng đến 20:30 tối
@@ -306,9 +340,12 @@ def run_kafka_stream_producer(grouped_paths, bootstrap_servers, topic, interval)
   # Tạo danh sách các chuyến xe đang chạy song song trên tất cả các tuyến
   active_generators = []
   now = datetime.now()
+  var_idx = var_index_map(grouped_paths)
   for (route_id, route_no, var_id), path_points in grouped_paths.items():
     for b in range(1, 4):  # Mỗi chiều có 3 xe đang chạy đồng thời trên đường
-      vehicle_id = f"51B-{route_id:02d}{b:03d}"
+      # Biển số riêng theo lượt: bản cũ dùng chung cho lượt đi và lượt về nên 2 xe
+      # khác nhau trùng vehicle_id và ghi đè nhau trong live_bus_status
+      vehicle_id = make_vehicle_id(route_id, var_idx[(route_id, var_id)], b)
       trip_id = f"LIVE_{route_id}_{var_id}_{b}"
       offset_idx = random.randint(0, max(0, len(path_points) - 20))
       gen = simulate_trip_pings(
