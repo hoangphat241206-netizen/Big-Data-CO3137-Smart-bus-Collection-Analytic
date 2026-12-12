@@ -21,7 +21,7 @@ Chạy:   STORAGE_MODE=local python -m src.ml.training.train_eta_model
 import json
 import os
 
-import joblib
+from src.ml.artifacts_io import load_bundle, save_bundle
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
@@ -66,6 +66,7 @@ def trip_eta_errors(test, pred_travel, pred_dwell):
   Trả về DataFrame: trip_id, stops_ahead, abs_err_s.
   """
   d = test.assign(pred_travel=pred_travel, pred_dwell=pred_dwell)
+  d["trip_id"] = d["trip_id"].astype(str)  # bỏ kiểu category để groupby chỉ xét chuyến có trong tập test
   # Thứ tự trạm theo hình học lộ trình nếu Gold có (bản mới của Nhật), ngược lại theo StopOrder
   order_col = "from_stop_geo_order" if "from_stop_geo_order" in d.columns else "from_stop_order"
   d = d.sort_values(["trip_id", "departure_ts"])
@@ -101,7 +102,9 @@ def passenger_predictions_for_segments(seg, passenger_bundle):
 
   Lấy dòng đặc trưng tương ứng trong Gold passenger (cùng tuyến, lượt, trạm, ngày, giờ).
   """
-  pas = fe.build_passenger_dataset(fe.load_gold("gold_stop_passenger_features"))
+  name = "gold_stop_passenger_features"
+  pas = fe.build_passenger_dataset(
+      fe.load_gold(name, columns=fe.read_cols_available(name, fe.PASSENGER_READ_COLS)))
   feats = passenger_bundle["features"]
   key = ["route_id", "route_var_id", "stop_id", "date", "hour"]
   pas = pas[key + feats].drop_duplicates(key)
@@ -118,10 +121,12 @@ def passenger_predictions_for_segments(seg, passenger_bundle):
 def train_model():
   """Hàm chính huấn luyện mô hình dự đoán thời gian ghé trạm ETA."""
   print("[*] Đang huấn luyện ETA Prediction Model (LightGBM + Dwell)...")
-  raw = fe.load_gold("gold_segment_travel_time")
+  name = "gold_segment_travel_time"
+  raw = fe.load_gold(name, columns=fe.read_cols_available(name, fe.SEGMENT_READ_COLS))
+  raw["trip_id"] = raw["trip_id"].astype("category")  # chuỗi lặp nhiều -> category tiết kiệm RAM
   seg, n_bad = fe.clean_segments(raw)
   print(f"    Đọc {len(raw):,} đoạn, loại {n_bad:,} đoạn bất thường "
-        f"({n_bad/len(raw):.1%}: stops_skipped != 0 hoặc vận tốc ngoài 2-90 km/h)")
+        f"({n_bad/len(raw):.1%}: không liền kề / thứ tự ngược / > 90 km/h / > 3 giờ)")
 
   df = fe.build_segment_dataset(seg)
   train, test = fe.time_split(df)
@@ -164,7 +169,7 @@ def train_model():
   metrics["eta_dwell_from_actual_passengers"] = summarize_eta(
       trip_eta_errors(test, pred_travel, dwell_true_pax), "dwell từ số khách thực tế")
   if os.path.exists(PASSENGER_ARTIFACT):
-    pb, pa = passenger_predictions_for_segments(test, joblib.load(PASSENGER_ARTIFACT))
+    pb, pa = passenger_predictions_for_segments(test, load_bundle(PASSENGER_ARTIFACT))
     metrics["eta_dwell_from_predicted_passengers"] = summarize_eta(
         trip_eta_errors(test, pred_travel, predict_dwell(dwell_model, pb, pa)),
         "dwell từ số khách DỰ BÁO bởi Mô hình 1 - đúng như khi chạy thật")
@@ -176,12 +181,16 @@ def train_model():
   seg_model_full = lgb.LGBMRegressor(**LGB_PARAMS).fit(all_x, df[target])
   dwell_full = train_dwell_model(visits)
   seg_key = ["route_id", "route_var_id", "from_stop_id", "to_stop_id"]
-  hist = df.groupby(seg_key)["seg_speed_ms"].mean().rename("hist_speed_seg").reset_index()
-  hist_rush = (df.groupby(seg_key + ["is_rush_hour"])["seg_speed_ms"].mean()
-                 .rename("hist_speed_seg_rush").reset_index())
+  hist = (df.groupby(seg_key, observed=True)
+            .agg(hist_speed_seg=("seg_speed_ms", "mean"), hist_travel_seg=("travel_seconds", "mean"))
+            .reset_index())
+  hist_rush = (df.groupby(seg_key + ["is_rush_hour"], observed=True)
+                 .agg(hist_speed_seg_rush=("seg_speed_ms", "mean"),
+                      hist_travel_seg_rush=("travel_seconds", "mean"))
+                 .reset_index())
 
   os.makedirs(os.path.dirname(ARTIFACT_PATH), exist_ok=True)
-  joblib.dump({"segment_model": seg_model_full, "dwell_model": dwell_full,
+  save_bundle({"segment_model": seg_model_full, "dwell_model": dwell_full,
                "features": fe.SEGMENT_FEATURES, "categories": categories,
                "hist_speed": hist, "hist_speed_rush": hist_rush,
                "default_speed_ms": float(df["seg_speed_ms"].median()),

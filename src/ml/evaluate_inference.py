@@ -24,6 +24,7 @@ OUT_PATH = os.path.join("results", "ml_inference_eval.json")
 SNAPSHOT_HOURS = ["07:30", "10:00", "12:00", "15:00", "17:30", "19:00"]
 REPORT_K = [1, 3, 5, 10, 20, 30]
 URBAN_MAX_M = 40000  # lộ trình <= 40km xem là nội thành
+WARMUP_MINUTES = [8, 4]
 
 
 def evaluate(date, hours=SNAPSHOT_HOURS, max_stops_ahead=30):
@@ -32,12 +33,20 @@ def evaluate(date, hours=SNAPSHOT_HOURS, max_stops_ahead=30):
   visits = fe.load_lake("silver", "stop_visits", columns=["trip_id", "vehicle_id", "stop_id", "arrival_ts"])
   parts = []
   for h in hours:
-    buses, now_local = inf.live_buses_from_silver(f"{date} {h}")
+    # Mô phỏng service đã chạy vài phút trước đó: gọi định vị ở t-8 và t-4 phút để có
+    # vị trí trước của từng chuyến (TRIP_POS), giống khi service chạy liên tục.
+    inf.TRIP_POS.clear()
+    t = pd.Timestamp(f"{date} {h}")
+    for back in WARMUP_MINUTES:
+      warm, _ = inf.live_buses_from_silver(str(t - pd.Timedelta(minutes=back)))
+      if not warm.empty:
+        inf.build_bus_rows(warm, network, 1)
+    buses, now_local = inf.live_buses_from_silver(str(t))
     if buses.empty:
       continue
     rows = inf.build_bus_rows(buses, network, max_stops_ahead)
     rows = inf.predict_rows(rows, passenger, eta, now_local)
-    rows = rows.merge(buses[["vehicle_id", "trip_id"]], on="vehicle_id")
+    rows["trip_id"] = rows["bus_key"]
     now_utc = pd.Timestamp(now_local).tz_convert("UTC").tz_localize(None)
     m = rows.merge(visits, on=["trip_id", "vehicle_id", "stop_id"], how="left")
     m["actual_s"] = (m["arrival_ts"] - now_utc).dt.total_seconds()
@@ -50,7 +59,7 @@ def evaluate(date, hours=SNAPSHOT_HOURS, max_stops_ahead=30):
   ok = m[m["actual_s"] >= 0].copy()
   ok["abs_err_s"] = (ok["eta_s"] - ok["actual_s"]).abs()
 
-  print(f"[*] {len(parts)} ảnh chụp ngày {date}, {m['vehicle_id'].nunique()} xe, {n:,} cặp (xe, trạm)")
+  print(f"[*] {len(parts)} ảnh chụp ngày {date}, {m['trip_id'].nunique()} xe (chuyến), {n:,} cặp (xe, trạm)")
   print(f"    không có lần ghé thực tế: {missing} ({missing/n:.1%}) | "
         f"xe thực ra đã qua trạm: {passed} ({passed/n:.1%})")
   report = {"n_pairs": n, "missing_actual": missing, "already_passed": passed}
@@ -59,7 +68,7 @@ def evaluate(date, hours=SNAPSHOT_HOURS, max_stops_ahead=30):
   groups = {"all": ok, "urban_le_40km": ok[ok["route_var_distance_m"] <= URBAN_MAX_M],
             "long_gt_40km": ok[ok["route_var_distance_m"] > URBAN_MAX_M]}
   for gname, g in groups.items():
-    print(f"  [{gname}] {g['vehicle_id'].nunique()} xe")
+    print(f"  [{gname}] {g['trip_id'].nunique()} xe")
     report[gname] = {}
     for k in REPORT_K:
       e = g[g["k"] == k]
