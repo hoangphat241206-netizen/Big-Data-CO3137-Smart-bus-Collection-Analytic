@@ -10,6 +10,7 @@ Tài liệu cho teammate chạy lại phần xử lý dữ liệu Spark (Batch E
 3. [Kiểm tra cài đặt](#3-kiểm-tra-cài-đặt)
 4. [Cách 1: chạy nhanh, không cần Docker](#4-cách-1-chạy-nhanh-không-cần-docker)
 5. [Cách 2: chạy đầy đủ với Docker](#5-cách-2-chạy-đầy-đủ-với-docker-minio--kafka--postgres)
+   - [5B. Cách 3: chạy Spark trên cụm Docker Compose](#5b-cách-3-chạy-spark-trên-cụm-docker-compose-sparkspark-master7077)
 6. [Lấy dữ liệu cho phần việc của bạn](#6-lấy-dữ-liệu-cho-phần-việc-của-bạn)
 7. [Benchmark hiệu năng (tùy chọn)](#7-benchmark-hiệu-năng-tùy-chọn)
 8. [Dừng và dọn dẹp](#8-dừng-và-dọn-dẹp)
@@ -232,6 +233,68 @@ docker exec bus-postgres psql -U busadmin -d smart_bus_db \
 
 - Kafka UI: `http://localhost:8085` (topic `bus-gps-raw` có tin nhắn tăng dần).
 - MinIO: bucket `silver` có thư mục `live_gps/`.
+
+---
+
+## 5B. Cách 3: chạy Spark trên cụm Docker Compose (`spark://spark-master:7077`)
+
+### 5B.1. Chuẩn bị thư viện cho container Spark (làm một lần)
+
+Image `bitnamilegacy/spark:3.5.0` chỉ có PySpark chuẩn, thiếu `python-dotenv` mà `src/processing/config.py` đang import. Cài vào thư mục dùng chung `.spark_deps` (đã mount sẵn vào container):
+
+```bash
+pip install --target ./.spark_deps python-dotenv
+```
+
+### 5B.2. Bật toàn bộ cụm Docker (bao gồm Spark Master & Worker)
+
+```bash
+docker compose up -d
+docker compose ps               # kiểm tra bus-spark-master và bus-spark-worker đang Up
+```
+
+> **Lưu ý:** Trước khi chạy Batch/Streaming trên cụm Docker, dữ liệu danh mục và lịch sử phải được nạp lên MinIO và PostgreSQL như ở [mục 5.2](#52-nạp-dữ-liệu-danh-mục-và-lịch-sử).
+
+### 5B.3. Chạy Batch trên cụm Spark Docker
+
+Các service `spark-batch-etl` và `spark-feature-store` được gắn `profiles: ["batch"]` để chỉ chạy khi bạn gọi:
+
+```bash
+# 1) Bronze -> Silver
+docker compose run --rm spark-batch-etl
+
+# 2) Silver -> Gold Feature Store
+docker compose run --rm spark-feature-store
+```
+
+### 5B.4. Chạy Streaming nền trên cụm Spark Docker
+
+Service `spark-streaming` dùng `profiles: ["streaming"]` và tự chờ Kafka, MinIO, PostgreSQL ở trạng thái `healthy`:
+
+```bash
+# Bật Spark Streaming chạy nền
+docker compose --profile streaming up -d
+
+# Xem log để theo dõi từng micro-batch
+docker logs -f bus-spark-streaming
+```
+
+Ở một terminal khác, chạy bộ phát dữ liệu GPS vào Kafka:
+
+```bash
+python -m src.ingestion.bus_gps_simulator stream
+```
+
+Khi không cần chạy Streaming nữa, dừng riêng container này bằng:
+
+```bash
+docker compose --profile streaming stop spark-streaming
+```
+
+**Kiểm tra:**
+
+- Mở **Spark Master UI** tại `http://localhost:8080`: thấy Worker (`4 cores`, `4G RAM`) và các ứng dụng trong mục **Running Applications** / **Completed Applications**.
+- **Lưu ý hiệu năng:** Worker trong Docker hiện giới hạn `4 cores` và truyền dữ liệu qua MinIO (`s3a`), nên chạy Batch trên tập lớn (~10 GB) sẽ chậm hơn `local[*]` ở Cách 2. Nên dùng Cách 2 khi cần xử lý Batch nhanh và dùng Cách 3 khi cần demo cụm Spark hoặc chạy Streaming nền.
 
 ---
 

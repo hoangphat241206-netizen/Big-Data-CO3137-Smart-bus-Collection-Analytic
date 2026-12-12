@@ -78,6 +78,7 @@ services:
     volumes:
       - ./src:/opt/spark-apps/src
       - ./data:/opt/spark-apps/data
+      - ./.spark_deps:/opt/spark-apps/.spark_deps
     networks:
       - bus-net
 
@@ -94,6 +95,100 @@ services:
     volumes:
       - ./src:/opt/spark-apps/src
       - ./data:/opt/spark-apps/data
+      - ./.spark_deps:/opt/spark-apps/.spark_deps
+    networks:
+      - bus-net
+
+  spark-streaming:
+    image: bitnamilegacy/spark:3.5.0
+    container_name: bus-spark-streaming
+    profiles: ["streaming"]
+    working_dir: /opt/spark-apps
+    restart: unless-stopped
+    environment:
+      - SPARK_MASTER=spark://spark-master:7077
+      - STORAGE_MODE=s3a
+      - MINIO_ENDPOINT=minio:9000
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:29092
+      - POSTGRES_HOST=postgres
+      - PYTHONPATH=/opt/spark-apps:/opt/spark-apps/.spark_deps
+    command: >
+      spark-submit
+      --master spark://spark-master:7077
+      --conf spark.jars.ivy=/tmp/.ivy2
+      --packages org.apache.hadoop:hadoop-aws:3.3.4,org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.0,org.postgresql:postgresql:42.6.0
+      src/processing/streaming/spark_streaming_geofencing.py
+    depends_on:
+      spark-master:
+        condition: service_started
+      kafka:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./src:/opt/spark-apps/src
+      - ./data:/opt/spark-apps/data
+      - ./.spark_deps:/opt/spark-apps/.spark_deps
+    networks:
+      - bus-net
+
+  spark-batch-etl:
+    image: bitnamilegacy/spark:3.5.0
+    container_name: bus-spark-batch-etl
+    profiles: ["batch"]
+    working_dir: /opt/spark-apps
+    environment:
+      - SPARK_MASTER=spark://spark-master:7077
+      - STORAGE_MODE=s3a
+      - MINIO_ENDPOINT=minio:9000
+      - SPARK_DRIVER_MEMORY=4g
+      - PYTHONPATH=/opt/spark-apps:/opt/spark-apps/.spark_deps
+    command: >
+      spark-submit
+      --master spark://spark-master:7077
+      --conf spark.jars.ivy=/tmp/.ivy2
+      --packages org.apache.hadoop:hadoop-aws:3.3.4
+      src/processing/batch/spark_batch_etl.py
+    depends_on:
+      spark-master:
+        condition: service_started
+      minio:
+        condition: service_healthy
+    volumes:
+      - ./src:/opt/spark-apps/src
+      - ./data:/opt/spark-apps/data
+      - ./.spark_deps:/opt/spark-apps/.spark_deps
+    networks:
+      - bus-net
+
+  spark-feature-store:
+    image: bitnamilegacy/spark:3.5.0
+    container_name: bus-spark-feature-store
+    profiles: ["batch"]
+    working_dir: /opt/spark-apps
+    environment:
+      - SPARK_MASTER=spark://spark-master:7077
+      - STORAGE_MODE=s3a
+      - MINIO_ENDPOINT=minio:9000
+      - SPARK_DRIVER_MEMORY=4g
+      - PYTHONPATH=/opt/spark-apps:/opt/spark-apps/.spark_deps
+    command: >
+      spark-submit
+      --master spark://spark-master:7077
+      --conf spark.jars.ivy=/tmp/.ivy2
+      --packages org.apache.hadoop:hadoop-aws:3.3.4
+      src/processing/batch/create_feature_store.py
+    depends_on:
+      spark-master:
+        condition: service_started
+      minio:
+        condition: service_healthy
+    volumes:
+      - ./src:/opt/spark-apps/src
+      - ./data:/opt/spark-apps/data
+      - ./.spark_deps:/opt/spark-apps/.spark_deps
     networks:
       - bus-net
 
