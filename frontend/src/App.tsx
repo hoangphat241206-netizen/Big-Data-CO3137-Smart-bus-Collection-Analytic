@@ -156,7 +156,11 @@ export const App: React.FC = () => {
             {activePage === 'ml' && <MLInsightsPage metrics={mlMetrics} />}
 
             {activePage === 'pipeline' && (
-              <PipelineMonitorPage benchmark={benchmark} liveBuses={liveBuses} />
+              <PipelineMonitorPage
+                benchmark={benchmark}
+                liveBuses={liveBuses}
+                connectionMode={connectionMode}
+              />
             )}
           </ErrorBoundary>
         </main>

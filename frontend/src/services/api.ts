@@ -457,15 +457,16 @@ export async function fetchAnalyticsBundle(): Promise<AnalyticsBundle> {
   if (mode === 'live-api') {
     try {
       const [hourly, heatmap, top] = await Promise.all([
-        fetchJsonWithTimeout<{ points: AnalyticsBundle['hourly_passengers'] }>(
+        fetchJsonWithTimeout<{ source?: string; points: AnalyticsBundle['hourly_passengers'] }>(
           `${API_BASE}/api/analytics/passengers-by-hour`,
           4000
         ),
-        fetchJsonWithTimeout<{ points: AnalyticsBundle['heatmap_points'] }>(
+        fetchJsonWithTimeout<{ source?: string; points: AnalyticsBundle['heatmap_points'] }>(
           `${API_BASE}/api/analytics/heatmap?limit=650`,
           4000
         ),
         fetchJsonWithTimeout<{
+          source?: string;
           top_stops: AnalyticsBundle['top_stops'];
           top_routes: AnalyticsBundle['top_routes'];
           zones: AnalyticsBundle['zones'];
@@ -478,6 +479,7 @@ export async function fetchAnalyticsBundle(): Promise<AnalyticsBundle> {
         top_stops: top.top_stops?.length ? top.top_stops : localData.top_stops,
         top_routes: top.top_routes?.length ? top.top_routes : localData.top_routes,
         zones: top.zones?.length ? top.zones : localData.zones,
+        data_source: top.source || hourly.source || 'dim_stops_estimator',
       };
       return cachedAnalytics;
     } catch {

@@ -441,7 +441,11 @@ export const AnalyticsPage: React.FC<AnalyticsPageProps> = ({
           <BentoCardHeader
             icon={<MapPin className="h-4 w-4" />}
             title="Top trạm trung chuyển đông khách nhất"
-            subtitle="Xếp hạng theo số tuyến giao cắt và lưu lượng hành khách ước tính"
+            subtitle={
+              analytics.data_source === 'gold_stop_passenger_features'
+                ? 'Nguồn: Gold Feature Store (dữ liệu tổng hợp Spark)'
+                : 'Nguồn: Ước lượng theo số tuyến & loại trạm (dim_stops)'
+            }
           />
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-left text-[13px]">

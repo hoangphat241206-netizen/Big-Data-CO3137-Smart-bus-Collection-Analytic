@@ -149,6 +149,7 @@ export interface AnalyticsBundle {
   top_routes: TopRouteStat[];
   zones: ZoneStat[];
   stop_types: { stop_type: string; count: number }[];
+  data_source?: string;
 }
 
 export interface RegressionMetric {

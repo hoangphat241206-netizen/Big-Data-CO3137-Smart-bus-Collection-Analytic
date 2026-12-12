@@ -25,11 +25,13 @@ import {
   YAxis,
 } from 'recharts';
 import type { LiveBus, SparkBenchmarkBundle } from '../types/bus';
+import type { DataConnectionMode } from '../services/api';
 import { BentoCardHeader } from '../components/BentoCardHeader';
 
 interface PipelineMonitorPageProps {
   benchmark: SparkBenchmarkBundle | null;
   liveBuses: LiveBus[];
+  connectionMode?: DataConnectionMode;
 }
 
 const FIGURE_TITLES: Record<string, string> = {
@@ -44,6 +46,7 @@ const FIGURE_TITLES: Record<string, string> = {
 export const PipelineMonitorPage: React.FC<PipelineMonitorPageProps> = ({
   benchmark,
   liveBuses,
+  connectionMode = 'local-dataset',
 }) => {
   const [tuningTab, setTuningTab] = useState<'shuffle' | 'broadcast' | 'cache' | 'compression'>(
     'shuffle'
@@ -129,12 +132,20 @@ export const PipelineMonitorPage: React.FC<PipelineMonitorPageProps> = ({
             <span className="font-mono-num text-[28px] font-bold tracking-[-0.03em] text-[#0F172A]">
               {liveKpis.total}
             </span>
-            <span className="rounded-full bg-[#EEF9DC] px-2 py-0.5 text-[11px] font-semibold text-[#386B08]">
-              Streaming Active
+            <span
+              className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                connectionMode === 'live-api'
+                  ? 'bg-[#EEF9DC] text-[#386B08]'
+                  : 'bg-[#FEF4E0] text-[#925300]'
+              }`}
+            >
+              {connectionMode === 'live-api' ? 'Streaming Active' : 'Browser Sim'}
             </span>
           </div>
           <p className="mt-1 text-[12px] text-[#64748B]">
-            UPSERT chu kỳ 5s qua Spark Structured Streaming
+            {connectionMode === 'live-api'
+              ? 'UPSERT chu kỳ 5s qua Spark Structured Streaming'
+              : 'Dữ liệu giả lập cục bộ (chưa kết nối Kafka/Spark)'}
           </p>
         </div>
 

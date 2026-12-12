@@ -79,7 +79,7 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
     <div
       role="region"
       aria-label={selectedStop ? 'Chi tiết trạm dừng' : 'Chi tiết xe buýt trực tiếp'}
-      className="absolute right-4 top-4 z-[500] w-[348px] max-w-[calc(100%-2rem)] max-h-[calc(100%-5.5rem)] overflow-y-auto soft-scroll rounded-[20px] border border-slate-200/80 bg-white/98 p-4 shadow-[0_18px_40px_-14px_rgba(15,35,75,0.22)]"
+      className="absolute inset-x-3 bottom-3 z-[500] max-h-[55vh] w-auto overflow-y-auto soft-scroll rounded-[20px] border border-slate-200/80 bg-white/98 p-4 shadow-[0_18px_40px_-14px_rgba(15,35,75,0.22)] md:inset-auto md:right-4 md:top-4 md:w-[348px] md:max-h-[calc(100%-5.5rem)]"
     >
       {selectedStop && (
         <div className="space-y-3.5">
