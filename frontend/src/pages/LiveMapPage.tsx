@@ -68,6 +68,10 @@ export const LiveMapPage: React.FC<LiveMapPageProps> = ({
 
   useEffect(() => {
     setStatusFilter(initialStatusFilter);
+    // Khi nhảy từ nút cảnh báo kẹt xe toàn mạng, bỏ lọc tuyến mặc định để thấy toàn bộ xe kẹt
+    if (initialStatusFilter === 'CONGESTED') {
+      setSelectedRouteId(null);
+    }
   }, [initialStatusFilter]);
 
   // Sync global topbar search into route search

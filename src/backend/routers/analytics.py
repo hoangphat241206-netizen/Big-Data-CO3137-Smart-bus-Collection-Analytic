@@ -40,6 +40,26 @@ def _estimate_stop_boarding(route_count: int, stop_type: str | None) -> tuple[fl
   return est_boarding, hub_bonus
 
 
+def _gold_stop_daily_map() -> Dict[int, tuple[float, float]]:
+  """Tính tổng khách lên/xuống TB mỗi ngày theo stop_id từ Gold Feature Store (nếu có)."""
+  gold_df = _try_load_gold_passenger_df()
+  if gold_df is None or gold_df.empty:
+    return {}
+  try:
+    daily = (
+        gold_df.groupby(["stop_id", "date"], as_index=False)
+        .agg(b=("sum_boarding", "sum"), a=("sum_alighting", "sum"))
+        .groupby("stop_id", as_index=False)
+        .agg(b=("b", "mean"), a=("a", "mean"))
+    )
+    return {
+        int(r["stop_id"]): (round(float(r["b"]), 1), round(float(r["a"]), 1))
+        for _, r in daily.iterrows()
+    }
+  except Exception:
+    return {}
+
+
 def _read_json(path: Path) -> Dict[str, Any]:
   if not path.exists():
     return {}
@@ -222,15 +242,22 @@ def get_stop_heatmap(
       LIMIT :limit;
   """)
   rows = db.execute(query, {"limit": limit}).fetchall()
+  gold_map = _gold_stop_daily_map()
+  max_gold_b = max((v[0] for v in gold_map.values()), default=0.0)
   points = []
   for r in rows:
+    sid = int(r[0])
     stop_type = r[3] or "Trụ dừng"
     route_count = int(r[6] or 1)
-    est_boarding, hub_bonus = _estimate_stop_boarding(route_count, stop_type)
-    est_alighting = round(est_boarding * 0.93, 1)
-    weight = round(min(1.0, (route_count * hub_bonus) / 28.0), 3)
+    if sid in gold_map and max_gold_b > 0:
+      est_boarding, est_alighting = gold_map[sid]
+      weight = round(min(1.0, est_boarding / max_gold_b), 3)
+    else:
+      est_boarding, hub_bonus = _estimate_stop_boarding(route_count, stop_type)
+      est_alighting = round(est_boarding * 0.93, 1)
+      weight = round(min(1.0, (route_count * hub_bonus) / 28.0), 3)
     points.append({
-        "stop_id": int(r[0]),
+        "stop_id": sid,
         "name": r[1] or f"Trạm {r[0]}",
         "zone": r[2] or "Khác",
         "stop_type": stop_type,
@@ -242,7 +269,11 @@ def get_stop_heatmap(
         "estimated_boarding": est_boarding,
         "estimated_alighting": est_alighting,
     })
-  return {"count": len(points), "points": points}
+  return {
+      "source": "gold_stop_passenger_features" if gold_map else "dim_stops_estimator",
+      "count": len(points),
+      "points": points,
+  }
 
 
 @router.get(
@@ -323,7 +354,9 @@ def get_top_entities(db: Session = Depends(get_db)):
       LIMIT 20;
   """)).fetchall()
 
+  gold_map = _gold_stop_daily_map()
   return {
+      "source": "gold_stop_passenger_features" if gold_map else "dim_stops_estimator",
       "top_stops": [
           {
               "stop_id": int(r[0]),
@@ -334,7 +367,11 @@ def get_top_entities(db: Session = Depends(get_db)):
               "routes": r[5],
               "lat": float(r[6]),
               "lng": float(r[7]),
-              "estimated_boarding": _estimate_stop_boarding(int(r[4] or 1), r[3])[0],
+              "estimated_boarding": (
+                  gold_map[int(r[0])][0]
+                  if int(r[0]) in gold_map
+                  else _estimate_stop_boarding(int(r[4] or 1), r[3])[0]
+              ),
           }
           for r in top_stops_rows
       ],
