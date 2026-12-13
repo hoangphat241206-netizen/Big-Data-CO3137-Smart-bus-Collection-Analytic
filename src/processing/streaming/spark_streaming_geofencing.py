@@ -133,7 +133,7 @@ def enrich_geofence(df: DataFrame, dim_stops: DataFrame) -> DataFrame:
           "segment_to_stop_id",
           F.when(F.col("_before_k"), F.col("geo_stop_id")).otherwise(F.col("next_stop_id")),
       )
-      .withColumn("distance_to_next_stop_m", F.col("_d_next"))
+      .withColumn(     "distance_to_next_stop_m",     F.when(F.col("_before_k"), F.col("geo_dist_m")).otherwise(F.col("_d_next")), ) .withColumn(     "next_stop_id",     F.when(F.col("_before_k"), F.col("geo_stop_id")).otherwise(F.col("next_stop_id")), )
       .withColumn("geo_at_stop", (F.col("geo_dist_m") < GEOFENCE_RADIUS_M).cast("int"))
       .select(
           *key, "geo_stop_id", "geo_dist_m", "geo_at_stop", "next_stop_id",
@@ -308,7 +308,7 @@ def run_streaming_pipeline(
   # ---- Query B: sliding window 5 phút / trượt 1 phút trên đoạn tuyến ----
   live = spark.readStream.schema(LIVE_GPS_SCHEMA).parquet(live_gps_path)
   windowed = (
-      live.filter(F.col("segment_from_stop_id").isNotNull())
+      live.filter(     F.col("segment_from_stop_id").isNotNull() & (F.col("status") != "AT_STOP") )
       .withWatermark("timestamp", WATERMARK)
       .groupBy(
           F.window("timestamp", WINDOW_DURATION, WINDOW_SLIDE),
