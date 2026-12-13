@@ -16,18 +16,16 @@ export const HeatmapCanvas: React.FC<HeatmapCanvasProps> = ({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerRef = useRef<L.LayerGroup | null>(null);
-  const rendererRef = useRef<L.Canvas | null>(null);
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
-    const renderer = L.canvas({ padding: 0.5 });
-    rendererRef.current = renderer;
 
     const map = L.map(containerRef.current, {
       center: [10.7769, 106.7009],
       zoom: 12,
       zoomControl: true,
-      preferCanvas: true,
+      // Dùng SVG renderer mặc định để tránh race condition _ctx.clearRect của L.Canvas khi StrictMode/chuyển tab
+      preferCanvas: false,
     });
 
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -38,24 +36,25 @@ export const HeatmapCanvas: React.FC<HeatmapCanvasProps> = ({
     layerRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
 
-    const ro = new ResizeObserver(() => map.invalidateSize({ animate: false }));
+    const ro = new ResizeObserver(() => {
+      if (mapRef.current) mapRef.current.invalidateSize({ animate: false });
+    });
     ro.observe(containerRef.current);
 
     return () => {
       ro.disconnect();
       map.stop();
       layerRef.current?.clearLayers();
+      layerRef.current = null;
       map.remove();
       mapRef.current = null;
-      rendererRef.current = null;
     };
   }, []);
 
   useEffect(() => {
     const map = mapRef.current;
     const layer = layerRef.current;
-    const renderer = rendererRef.current;
-    if (!map || !layer || !renderer) return;
+    if (!map || !layer) return;
 
     layer.clearLayers();
     const filtered =
@@ -79,9 +78,8 @@ export const HeatmapCanvas: React.FC<HeatmapCanvasProps> = ({
 
       boundsPts.push([pt.lat, pt.lng]);
 
-      // Outer heat halo
+      // Outer heat halo (dùng renderer preferCanvas mặc định của map để tránh lệch lifecycle)
       L.circleMarker([pt.lat, pt.lng], {
-        renderer,
         radius: 8 + ratio * 22,
         fillColor: color,
         fillOpacity: 0.14 + ratio * 0.2,
@@ -91,7 +89,6 @@ export const HeatmapCanvas: React.FC<HeatmapCanvasProps> = ({
 
       // Interactive core dot
       L.circleMarker([pt.lat, pt.lng], {
-        renderer,
         radius: 3.5 + ratio * 7.5,
         fillColor: color,
         color: '#FFFFFF',
@@ -110,9 +107,9 @@ export const HeatmapCanvas: React.FC<HeatmapCanvasProps> = ({
     }
 
     if (selectedZone !== 'ALL' && boundsPts.length > 0) {
-      map.fitBounds(L.latLngBounds(boundsPts), { padding: [36, 36], maxZoom: 14 });
+      map.fitBounds(L.latLngBounds(boundsPts), { padding: [36, 36], maxZoom: 14, animate: false });
     } else {
-      map.setView([10.7769, 106.7009], 12, { animate: true });
+      map.setView([10.7769, 106.7009], 12, { animate: false });
     }
   }, [points, metric, selectedZone]);
 

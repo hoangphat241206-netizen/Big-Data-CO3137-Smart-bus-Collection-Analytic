@@ -45,6 +45,7 @@ let cachedMode: DataConnectionMode | null = null;
 let cachedRoutesIndex: RouteSummary[] | null = null;
 let cachedCityStops: StopInfo[] | null = null;
 let cachedAnalytics: AnalyticsBundle | null = null;
+let analyticsPromise: Promise<AnalyticsBundle> | null = null;
 let cachedML: MLMetricsBundle | null = null;
 let cachedBenchmark: SparkBenchmarkBundle | null = null;
 const routeDetailCache = new Map<number, RouteDetailData>();
@@ -452,42 +453,48 @@ export async function fetchStopPredictions(
 
 export async function fetchAnalyticsBundle(): Promise<AnalyticsBundle> {
   if (cachedAnalytics) return cachedAnalytics;
-  const localData = await fetchJsonWithTimeout<AnalyticsBundle>('/data/analytics.json', 8000);
-  const mode = await detectConnectionMode();
-  if (mode === 'live-api') {
-    try {
-      const [hourly, heatmap, top] = await Promise.all([
-        fetchJsonWithTimeout<{ source?: string; points: AnalyticsBundle['hourly_passengers'] }>(
-          `${API_BASE}/api/analytics/passengers-by-hour`,
-          4000
-        ),
-        fetchJsonWithTimeout<{ source?: string; points: AnalyticsBundle['heatmap_points'] }>(
-          `${API_BASE}/api/analytics/heatmap?limit=650`,
-          4000
-        ),
-        fetchJsonWithTimeout<{
-          source?: string;
-          top_stops: AnalyticsBundle['top_stops'];
-          top_routes: AnalyticsBundle['top_routes'];
-          zones: AnalyticsBundle['zones'];
-        }>(`${API_BASE}/api/analytics/top-entities`, 4000),
-      ]);
-      cachedAnalytics = {
-        ...localData,
-        hourly_passengers: hourly.points?.length ? hourly.points : localData.hourly_passengers,
-        heatmap_points: heatmap.points?.length ? heatmap.points : localData.heatmap_points,
-        top_stops: top.top_stops?.length ? top.top_stops : localData.top_stops,
-        top_routes: top.top_routes?.length ? top.top_routes : localData.top_routes,
-        zones: top.zones?.length ? top.zones : localData.zones,
-        data_source: top.source || hourly.source || 'dim_stops_estimator',
-      };
-      return cachedAnalytics;
-    } catch {
-      // fallback to real master analytics bundle
+  if (analyticsPromise) return analyticsPromise;
+  analyticsPromise = (async () => {
+    const localData = await fetchJsonWithTimeout<AnalyticsBundle>('/data/analytics.json', 8000);
+    const mode = await detectConnectionMode();
+    if (mode === 'live-api') {
+      try {
+        const [hourly, heatmap, top] = await Promise.all([
+          fetchJsonWithTimeout<{ source?: string; points: AnalyticsBundle['hourly_passengers'] }>(
+            `${API_BASE}/api/analytics/passengers-by-hour`,
+            10000
+          ),
+          fetchJsonWithTimeout<{ source?: string; points: AnalyticsBundle['heatmap_points'] }>(
+            `${API_BASE}/api/analytics/heatmap?limit=650`,
+            10000
+          ),
+          fetchJsonWithTimeout<{
+            source?: string;
+            top_stops: AnalyticsBundle['top_stops'];
+            top_routes: AnalyticsBundle['top_routes'];
+            zones: AnalyticsBundle['zones'];
+          }>(`${API_BASE}/api/analytics/top-entities`, 10000),
+        ]);
+        cachedAnalytics = {
+          ...localData,
+          hourly_passengers: hourly.points?.length ? hourly.points : localData.hourly_passengers,
+          heatmap_points: heatmap.points?.length ? heatmap.points : localData.heatmap_points,
+          top_stops: top.top_stops?.length ? top.top_stops : localData.top_stops,
+          top_routes: top.top_routes?.length ? top.top_routes : localData.top_routes,
+          zones: top.zones?.length ? top.zones : localData.zones,
+          data_source: top.source || hourly.source || 'dim_stops_estimator',
+        };
+        return cachedAnalytics;
+      } catch {
+        // fallback to real master analytics bundle
+      }
     }
-  }
-  cachedAnalytics = localData;
-  return localData;
+    cachedAnalytics = localData;
+    return localData;
+  })().finally(() => {
+    analyticsPromise = null;
+  });
+  return analyticsPromise;
 }
 
 export async function fetchMLMetrics(): Promise<MLMetricsBundle> {

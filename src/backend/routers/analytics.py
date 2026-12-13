@@ -22,6 +22,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 RESULTS_DIR = REPO_ROOT / "results"
 FIGURES_DIR = RESULTS_DIR / "figures"
 GOLD_PASSENGER_DIR = REPO_ROOT / "data" / "lake" / "gold" / "features" / "gold_stop_passenger_features"
+_GOLD_CACHE: Dict[str, Any] = {}
 
 
 def _is_rush_hour(hour: int) -> tuple[bool, float]:
@@ -41,9 +42,14 @@ def _estimate_stop_boarding(route_count: int, stop_type: str | None) -> tuple[fl
 
 
 def _gold_stop_daily_map() -> Dict[int, tuple[float, float]]:
-  """Tính tổng khách lên/xuống TB mỗi ngày theo stop_id từ Gold Feature Store (nếu có)."""
-  gold_df = _try_load_gold_passenger_df()
+  """Tính tổng khách lên/xuống TB mỗi ngày theo stop_id từ Gold Feature Store (có cache)."""
+  if "stop_daily" in _GOLD_CACHE:
+    return _GOLD_CACHE["stop_daily"]
+  gold_df = _try_load_gold_passenger_df(
+      columns=["stop_id", "date", "sum_boarding", "sum_alighting"]
+  )
   if gold_df is None or gold_df.empty:
+    _GOLD_CACHE["stop_daily"] = {}
     return {}
   try:
     daily = (
@@ -52,10 +58,12 @@ def _gold_stop_daily_map() -> Dict[int, tuple[float, float]]:
         .groupby("stop_id", as_index=False)
         .agg(b=("b", "mean"), a=("a", "mean"))
     )
-    return {
+    res = {
         int(r["stop_id"]): (round(float(r["b"]), 1), round(float(r["a"]), 1))
         for _, r in daily.iterrows()
     }
+    _GOLD_CACHE["stop_daily"] = res
+    return res
   except Exception:
     return {}
 
@@ -67,14 +75,14 @@ def _read_json(path: Path) -> Dict[str, Any]:
     return json.load(f)
 
 
-def _try_load_gold_passenger_df():
+def _try_load_gold_passenger_df(columns: List[str] | None = None):
   """Đọc bảng Gold passenger nếu có sẵn trong data/lake/gold/features/."""
   if not GOLD_PASSENGER_DIR.exists():
     return None
   try:
     import pandas as pd
 
-    return pd.read_parquet(GOLD_PASSENGER_DIR)
+    return pd.read_parquet(GOLD_PASSENGER_DIR, columns=columns)
   except Exception:
     return None
 
@@ -124,7 +132,12 @@ def get_analytics_overview(db: Session = Depends(get_db)):
 )
 def get_passengers_by_hour(db: Session = Depends(get_db)):
   """Ưu tiên đọc từ Gold Feature Store; nếu chưa sinh local thì tính theo phân bố simulator & cấu trúc trạm thật."""
-  gold_df = _try_load_gold_passenger_df()
+  if "hourly_points" in _GOLD_CACHE:
+    return {"source": "gold_stop_passenger_features", "points": _GOLD_CACHE["hourly_points"]}
+
+  gold_df = _try_load_gold_passenger_df(
+      columns=["hour", "sum_boarding", "sum_alighting", "avg_passenger_load", "rush_share", "n_visits"]
+  )
   if gold_df is not None and not gold_df.empty:
     grouped = (
         gold_df.groupby("hour", as_index=False)
@@ -156,6 +169,7 @@ def get_passengers_by_hour(db: Session = Depends(get_db)):
           "is_rush_hour": bool(share >= 0.5 or is_rush),
           "rush_share": share,
       })
+    _GOLD_CACHE["hourly_points"] = points
     return {"source": "gold_stop_passenger_features", "points": points}
 
   # Tính theo thống kê trạm thật trong PostgreSQL kết hợp đúng luật sinh của bus_gps_simulator.py

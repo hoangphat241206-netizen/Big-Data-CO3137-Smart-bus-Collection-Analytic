@@ -83,7 +83,6 @@ export const LiveMapCanvas: React.FC<LiveMapCanvasProps> = ({
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
-  const canvasRendererRef = useRef<L.Canvas | null>(null);
   const pathLayerRef = useRef<L.LayerGroup | null>(null);
   const heatmapLayerRef = useRef<L.LayerGroup | null>(null);
   const stopsLayerRef = useRef<L.LayerGroup | null>(null);
@@ -101,14 +100,12 @@ export const LiveMapCanvas: React.FC<LiveMapCanvasProps> = ({
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
-    const canvasRenderer = L.canvas({ padding: 0.5 });
-    canvasRendererRef.current = canvasRenderer;
-
     const map = L.map(containerRef.current, {
       center: HCMC_CENTER,
       zoom: HCMC_ZOOM,
       zoomControl: false,
-      preferCanvas: true,
+      // Dùng SVG renderer mặc định để tránh lỗi _ctx.clearRect của L.Canvas khi unmount/remount tab
+      preferCanvas: false,
     });
 
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -137,7 +134,6 @@ export const LiveMapCanvas: React.FC<LiveMapCanvasProps> = ({
       busLayerRef.current?.clearLayers();
       map.remove();
       mapRef.current = null;
-      canvasRendererRef.current = null;
       busMarkersRef.current.clear();
     };
   }, []);
@@ -212,8 +208,7 @@ export const LiveMapCanvas: React.FC<LiveMapCanvasProps> = ({
   // Draw Heatmap overlay when enabled
   useEffect(() => {
     const layer = heatmapLayerRef.current;
-    const renderer = canvasRendererRef.current;
-    if (!layer || !renderer) return;
+    if (!layer) return;
     layer.clearLayers();
     if (!showHeatmap || heatmapPoints.length === 0) return;
 
@@ -223,7 +218,6 @@ export const LiveMapCanvas: React.FC<LiveMapCanvasProps> = ({
         w >= 0.65 ? '#EF4444' : w >= 0.42 ? '#F59E0B' : w >= 0.25 ? '#85D324' : '#2B6FF4';
       // Outer soft glow
       L.circleMarker([pt.lat, pt.lng], {
-        renderer,
         radius: 10 + w * 24,
         fillColor: color,
         fillOpacity: 0.14 + w * 0.18,
@@ -232,7 +226,6 @@ export const LiveMapCanvas: React.FC<LiveMapCanvasProps> = ({
       }).addTo(layer);
       // Core intensity
       L.circleMarker([pt.lat, pt.lng], {
-        renderer,
         radius: 4 + w * 9,
         fillColor: color,
         fillOpacity: 0.28 + w * 0.28,
@@ -246,8 +239,7 @@ export const LiveMapCanvas: React.FC<LiveMapCanvasProps> = ({
   useEffect(() => {
     const map = mapRef.current;
     const layer = stopsLayerRef.current;
-    const renderer = canvasRendererRef.current;
-    if (!map || !layer || !renderer) return;
+    if (!map || !layer) return;
 
     const renderStops = () => {
       layer.clearLayers();
@@ -258,7 +250,6 @@ export const LiveMapCanvas: React.FC<LiveMapCanvasProps> = ({
         for (const st of routeStops) {
           const isSel = selectedStop?.stop_id === st.stop_id;
           const marker = L.circleMarker([st.lat, st.lng], {
-            renderer,
             ...stopStyle(st.stop_type, isSel),
           });
           marker.bindTooltip(`${st.stop_order !== undefined ? `#${st.stop_order + 1} · ` : ''}${st.name}`, {
@@ -280,7 +271,6 @@ export const LiveMapCanvas: React.FC<LiveMapCanvasProps> = ({
         for (const st of visible.slice(0, 600)) {
           const isSel = selectedStop?.stop_id === st.stop_id;
           const marker = L.circleMarker([st.lat, st.lng], {
-            renderer,
             ...stopStyle(st.stop_type, isSel),
           });
           marker.bindTooltip(`${st.name} (${st.stop_type})`, { direction: 'top', offset: [0, -6] });
@@ -311,7 +301,6 @@ export const LiveMapCanvas: React.FC<LiveMapCanvasProps> = ({
           if (n === 1) {
             const st = cell.items[0];
             const m = L.circleMarker([st.lat, st.lng], {
-              renderer,
               ...stopStyle(st.stop_type, selectedStop?.stop_id === st.stop_id),
             });
             m.bindTooltip(st.name, { direction: 'top', offset: [0, -6] });
