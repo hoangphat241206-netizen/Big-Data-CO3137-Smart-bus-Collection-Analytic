@@ -118,6 +118,7 @@ services:
       --conf spark.jars.ivy=/tmp/.ivy2
       --packages org.apache.hadoop:hadoop-aws:3.3.4,org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.0,org.postgresql:postgresql:42.6.0
       src/processing/streaming/spark_streaming_geofencing.py
+      --checkpoint-dir /tmp/checkpoints --no-window
     depends_on:
       spark-master:
         condition: service_started
