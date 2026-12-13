@@ -15,13 +15,6 @@ POSTGRES_DB = os.getenv("POSTGRES_DB", "smart_bus_db")
 POSTGRES_USER = os.getenv("POSTGRES_USER", "busadmin")
 POSTGRES_PASSWORD = os.getenv("POSTGRES_PASSWORD", "buspassword")
 
-"""
-[CODE CŨ]
-DATABASE_URI = (
-    f"postgresql://{POSTGRES_USER}:{POSTGRES_PASSWORD}@"
-    f"{POSTGRES_HOST}:{POSTGRES_PORT}/{POSTGRES_DB}"
-)
-"""
 DATABASE_URI = (
     f"postgresql+psycopg2://{POSTGRES_USER}:{POSTGRES_PASSWORD}@"
     f"{POSTGRES_HOST}:{POSTGRES_PORT}/{POSTGRES_DB}"

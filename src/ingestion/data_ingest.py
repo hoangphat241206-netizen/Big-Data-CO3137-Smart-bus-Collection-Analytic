@@ -13,10 +13,6 @@ HEADERS = {
     "Accept": "application/json, text/plain, */*",
 }
 
-"""
-[CODE CŨ]
-OUTPUT_DIR = "hcm_bus_csv"
-"""
 # [CODE MỚI] Cập nhật đường dẫn lưu trữ Master Data chuẩn vào data/master
 OUTPUT_DIR = os.path.join("data", "master")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
