@@ -107,11 +107,6 @@ def get_spark_session(
       .config("spark.sql.sources.partitionOverwriteMode", "dynamic")
       .config("spark.sql.autoBroadcastJoinThreshold", bc_threshold)
   )
-  """
-  [CODE CŨ]
-  if os.getenv("SPARK_DRIVER_MEMORY"):
-    builder = builder.config("spark.driver.memory", os.environ["SPARK_DRIVER_MEMORY"])
-  """
   # [CODE MỚI] Đặt mặc định 4g cho driver để tránh OOM khi chạy local[*] với file 5.8GB
   driver_memory = os.getenv("SPARK_DRIVER_MEMORY", "4g")
   builder = builder.config("spark.driver.memory", driver_memory)

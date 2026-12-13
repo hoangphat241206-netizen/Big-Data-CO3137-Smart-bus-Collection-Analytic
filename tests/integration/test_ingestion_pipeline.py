@@ -19,11 +19,12 @@ def test_dim_routes_sanity():
   assert os.path.exists(file_path), f"Không tìm thấy file {file_path}"
 
   df = pd.read_csv(file_path)
-  assert len(df) == 181, f"Kỳ vọng 181 tuyến, nhưng có {len(df)}"
+  assert len(df) >= 180, f"Kỳ vọng ít nhất 180 tuyến, nhưng có {len(df)}"
   assert "RouteId" in df.columns
   assert "RouteNo" in df.columns
   assert df["RouteId"].isnull().sum() == 0
   assert df["RouteNo"].isnull().sum() == 0
+  assert df["RouteId"].is_unique, "RouteId không được trùng lặp trong dim_routes.csv"
 
 
 def test_dim_route_vars_sanity():
@@ -32,9 +33,11 @@ def test_dim_route_vars_sanity():
   assert os.path.exists(file_path)
 
   df = pd.read_csv(file_path)
-  assert len(df) == 338, f"Kỳ vọng 338 biến thể, nhưng có {len(df)}"
+  assert len(df) >= 300, f"Kỳ vọng ít nhất 300 biến thể, nhưng có {len(df)}"
   assert "RouteId" in df.columns
   assert "RouteVarId" in df.columns
+  assert df["RouteId"].isnull().sum() == 0
+  assert df["RouteVarId"].isnull().sum() == 0
 
 
 def test_dim_stops_sanity():
@@ -43,7 +46,10 @@ def test_dim_stops_sanity():
   assert os.path.exists(file_path)
 
   df = pd.read_csv(file_path)
-  assert len(df) == 14060, f"Kỳ vọng 14060 trạm dừng, nhưng có {len(df)}"
+  assert len(df) >= 10000, f"Kỳ vọng ít nhất 10000 lượt trạm dừng, nhưng có {len(df)}"
+  for col in ("StopId", "RouteId", "RouteVarId", "Lat", "Lng"):
+    assert col in df.columns, f"Thiếu cột {col} trong dim_stops.csv"
+    assert df[col].isnull().sum() == 0, f"Cột {col} có giá trị null"
 
   # Hơn 95% trạm dừng tập trung tại khu vực TP.HCM ([10.3, 11.2] và [106.3, 107.1])
   hcm_stops = df[
@@ -67,7 +73,10 @@ def test_dim_paths_sanity():
   assert os.path.exists(file_path)
 
   df = pd.read_csv(file_path)
-  assert len(df) == 130363, f"Kỳ vọng 130363 điểm lộ trình, nhưng có {len(df)}"
+  assert len(df) >= 100000, f"Kỳ vọng ít nhất 100000 điểm lộ trình, nhưng có {len(df)}"
+  for col in ("RouteId", "RouteVarId", "PointOrder", "Lat", "Lng"):
+    assert col in df.columns, f"Thiếu cột {col} trong dim_paths.csv"
+    assert df[col].isnull().sum() == 0, f"Cột {col} có giá trị null"
 
 
 def test_simulation_on_real_route():

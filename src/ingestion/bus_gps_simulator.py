@@ -325,7 +325,6 @@ def run_kafka_stream_producer(grouped_paths, bootstrap_servers, topic, interval)
   try:
     producer = KafkaProducer(
         bootstrap_servers=bootstrap_servers,
-        # [CODE CŨ] value_serializer=lambda v: json.dumps(v).encode("utf-8"),
         value_serializer=lambda v: json.dumps(
             v, default=lambda o: o.item() if hasattr(o, "item") else str(o)
         ).encode("utf-8"),
