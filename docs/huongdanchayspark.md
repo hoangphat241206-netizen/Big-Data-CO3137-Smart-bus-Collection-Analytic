@@ -286,7 +286,7 @@ docker compose --profile streaming stop spark-streaming
 
 ## 6. Lấy dữ liệu cho phần việc của bạn
 
-### 6.1. Nguyên: đọc hai bảng Gold
+### 6.1.  đọc hai bảng Gold
 
 | Bảng | Dùng cho | Nhãn (target) |
 |---|---|---|
@@ -317,7 +317,7 @@ eta = df.toPandas()
 >
 > Số khách phải lấy từ các bảng Gold, **không cộng trực tiếp** cột `passengers_boarding` trong `fact_bus_gps`: mỗi lần dừng có khoảng 4 bản tin lặp cùng giá trị nên cộng thô sẽ phóng đại khoảng 5 lần.
 
-### 6.2. Minh: đọc vị trí xe thời gian thực
+### 6.2. đọc vị trí xe thời gian thực
 
 Cần chạy mục 5.1, 5.2 (phần `seed_postgres`) và 5.4 để bảng có dữ liệu. Thông tin kết nối (mặc định trong `.env.example`):
 
