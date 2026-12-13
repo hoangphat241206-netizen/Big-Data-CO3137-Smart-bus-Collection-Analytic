@@ -349,7 +349,7 @@ ORDER BY timestamp DESC
 LIMIT 20;
 ```
 
-Bảng danh mục để vẽ tuyến và trạm: `dim_routes`, `dim_route_vars`, `dim_stops` (14.060 dòng), `dim_paths`.
+Bảng danh mục để vẽ tuyến và trạm: `dim_routes`, `dim_route_vars`, `dim_stops` (14.168 dòng), `dim_paths`.
 
 ---
 
