@@ -1,6 +1,6 @@
 # Thiết kế Schema tầng Medallion (Bronze / Silver / Gold)
 
-Tác giả: Nhật (Data Engineer 2). Trạng thái: khớp với code trong `src/processing/`.
+
 
 ## Tổng quan luồng
 
@@ -46,6 +46,7 @@ segment_from_stop_id, segment_to_stop_id`.
 Cửa sổ trượt 5 phút / bước 1 phút, watermark 2 phút, theo
 `(route_id, route_var_id, segment_from_stop_id, segment_to_stop_id)`:
 `window_start, window_end, avg_speed_kmh, min_speed_kmh, n_vehicles (xấp xỉ), n_pings`.
+Chỉ tính các ping đang chạy (`status != AT_STOP`), nên `avg_speed_kmh`, `n_vehicles`, `n_pings` không gồm ping dừng ở trạm.
 
 ## Gold (`gold/features/`)
 ### `gold_stop_passenger_features` — cho mô hình khách lên/xuống
