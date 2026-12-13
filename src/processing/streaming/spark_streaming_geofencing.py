@@ -29,7 +29,9 @@ from pyspark.sql.types import (
 
 from src.processing import config
 from src.processing.batch.create_feature_store import haversine_m, load_dim_stops
-from src.processing.schemas import GPS_RAW_SCHEMA, TS_FORMAT
+from src.processing.schemas import (
+    GPS_RAW_SCHEMA, LAT_RANGE, LNG_RANGE, LOAD_RANGE, SPEED_RANGE, TS_FORMAT, VALID_STATUS,
+)
 
 GEOFENCE_RADIUS_M = 30.0   # khớp simulator
 WATERMARK = "2 minutes"
@@ -70,10 +72,15 @@ def enrich_geofence(df: DataFrame, dim_stops: DataFrame) -> DataFrame:
   """Gắn mỗi ping với trạm gần nhất, khoảng cách tới trạm kế tiếp và đoạn tuyến.
 
   Chỉ so khớp với các trạm CÙNG (route_id, route_var_id) -> mỗi ping chỉ so với
-  ~20-60 trạm thay vì toàn bộ 14.060 trạm. dim_stops được broadcast.
+  ~20-60 trạm thay vì toàn bộ 14.139 trạm. dim_stops được broadcast.
   """
+  # Dùng thứ tự trạm theo hình học (stop_geo_order, liên tục 0..n-1) nếu dim_stops có,
+  # vì nhãn StopOrder của nguồn có trạm lệch/trùng -> trạm kề (k±1) sẽ sai. Đặt lại tên
+  # thành stop_order để phần còn lại của hàm không đổi; dim thiếu cột này (test) dùng nhãn gốc.
+  order_col = "stop_geo_order" if "stop_geo_order" in dim_stops.columns else "stop_order"
   stops = dim_stops.select(
-      "route_id", "route_var_id", "stop_id", "stop_order", "stop_lat", "stop_lng"
+      "route_id", "route_var_id", "stop_id",
+      F.col(order_col).alias("stop_order"), "stop_lat", "stop_lng",
   )
   # Khóa duy nhất của 1 ping (sau dedup). Không dùng monotonically_increasing_id:
   # cột không tất định gây INTERNAL_ERROR khi self-join trong foreachBatch.
@@ -133,7 +140,15 @@ def enrich_geofence(df: DataFrame, dim_stops: DataFrame) -> DataFrame:
           "segment_to_stop_id",
           F.when(F.col("_before_k"), F.col("geo_stop_id")).otherwise(F.col("next_stop_id")),
       )
-      .withColumn(     "distance_to_next_stop_m",     F.when(F.col("_before_k"), F.col("geo_dist_m")).otherwise(F.col("_d_next")), ) .withColumn(     "next_stop_id",     F.when(F.col("_before_k"), F.col("geo_stop_id")).otherwise(F.col("next_stop_id")), )
+      # Xe còn ở TRƯỚC trạm gần nhất (k): trạm kế tiếp chính là trạm k, không phải k+1
+      .withColumn(
+          "next_stop_id",
+          F.when(F.col("_before_k"), F.col("geo_stop_id")).otherwise(F.col("next_stop_id")),
+      )
+      .withColumn(
+          "distance_to_next_stop_m",
+          F.when(F.col("_before_k"), F.col("geo_dist_m")).otherwise(F.col("_d_next")),
+      )
       .withColumn("geo_at_stop", (F.col("geo_dist_m") < GEOFENCE_RADIUS_M).cast("int"))
       .select(
           *key, "geo_stop_id", "geo_dist_m", "geo_at_stop", "next_stop_id",
@@ -158,11 +173,18 @@ def prepare_stream(parsed: DataFrame) -> DataFrame:
   """timestamp -> TimestampType, bỏ ping lỗi, watermark, khử trùng."""
   df = (
       parsed.withColumn("timestamp", F.to_timestamp("timestamp", TS_FORMAT))
+      # Cùng quy tắc với clean_gps (batch) để Silver streaming và Silver batch cùng chuẩn
       .filter(
           F.col("timestamp").isNotNull() & F.col("vehicle_id").isNotNull()
-          & F.col("route_id").isNotNull() & F.col("latitude").between(8.5, 12.0)
-          & F.col("longitude").between(106.0, 108.0)
-          & F.col("speed_kmh").between(0, 100)
+          & F.col("trip_id").isNotNull() & F.col("route_id").isNotNull()
+          & F.col("route_var_id").isNotNull()
+          & F.col("latitude").between(*LAT_RANGE)
+          & F.col("longitude").between(*LNG_RANGE)
+          & F.col("speed_kmh").between(*SPEED_RANGE)
+          & F.col("passenger_load").between(*LOAD_RANGE)
+          & (F.col("passengers_boarding") >= 0)
+          & (F.col("passengers_alighting") >= 0)
+          & F.col("status").isin(VALID_STATUS)
       )
   )
   # Phải có cột event-time trong subset để Spark giải phóng state theo watermark
@@ -308,7 +330,8 @@ def run_streaming_pipeline(
   # ---- Query B: sliding window 5 phút / trượt 1 phút trên đoạn tuyến ----
   live = spark.readStream.schema(LIVE_GPS_SCHEMA).parquet(live_gps_path)
   windowed = (
-      live.filter(     F.col("segment_from_stop_id").isNotNull() & (F.col("status") != "AT_STOP") )
+      # Bỏ ping AT_STOP (tốc độ ~0) để không kéo thấp tốc độ trung bình của đoạn tuyến
+      live.filter(F.col("segment_from_stop_id").isNotNull() & (F.col("status") != "AT_STOP"))
       .withWatermark("timestamp", WATERMARK)
       .groupBy(
           F.window("timestamp", WINDOW_DURATION, WINDOW_SLIDE),
