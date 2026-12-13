@@ -89,7 +89,7 @@ def test_haversine_matches_python_reference(spark):
 
 def test_load_dim_route_info_keeps_route_no_and_outbound(spark):
   info = load_dim_route_info(spark)
-  assert info.count() == 338                      # 1 dòng / biến thể tuyến
+  assert info.count() == 340                      # 1 dòng / biến thể tuyến
   r = info.filter("route_id = 1 AND route_var_id = 2").first()
   assert r["route_no"] == "01"                    # không bị đọc thành số 1
   assert r["is_outbound"] == 0                    # "Lượt về" (Outbound = False)
@@ -205,3 +205,35 @@ def test_geofence_before_nearest_stop_next_is_nearest_stop(spark):
   assert r["next_stop_id"] == 200                        # trạm kế tiếp là B, không phải C
   assert r["distance_to_next_stop_m"] == pytest.approx(r["geo_dist_m"])
   assert r["distance_to_next_stop_m"] < 150
+
+
+def test_geofence_uses_geometric_order_not_source_label(spark):
+  from src.processing.streaming.spark_streaming_geofencing import enrich_geofence
+  # Nhãn nguồn: A=0, B=1, C=2 nhưng hình học: A(10.00) -> C(10.04) -> B(10.08)
+  stops = spark.createDataFrame(
+      [(1, 1, 100, 0, 0, 10.00, 106.0), (1, 1, 200, 1, 2, 10.08, 106.0),
+       (1, 1, 300, 2, 1, 10.04, 106.0)],
+      "route_id int, route_var_id int, stop_id int, stop_order int, stop_geo_order int, "
+      "stop_lat double, stop_lng double")
+  ping = spark.createDataFrame(
+      [("V1", "T1", datetime(2026, 10, 1, 7, 0, 0), 1, 1, 10.0008, 106.0)],
+      "vehicle_id string, trip_id string, timestamp timestamp, route_id int, "
+      "route_var_id int, latitude double, longitude double")
+  r = enrich_geofence(ping, stops).collect()[0]
+  assert r["geo_stop_id"] == 100
+  assert r["next_stop_id"] == 300                       # C theo hình học, không phải B theo nhãn
+  assert (r["segment_from_stop_id"], r["segment_to_stop_id"]) == (100, 300)
+
+
+def test_prepare_stream_applies_same_rules_as_batch_clean(spark):
+  from src.processing.streaming.spark_streaming_geofencing import prepare_stream
+  ok = _row(ts="2026-10-01 07:00:00")
+  bad = [
+      _row(ts="2026-10-01 07:00:05", trip=None),                   # thiếu trip_id
+      _row(ts="2026-10-01 07:00:10", status="WEIRD"),              # status lạ
+      _row(ts="2026-10-01 07:00:15", load=500),                    # tải ngoài khoảng
+      _row(ts="2026-10-01 07:00:20", board=-1),                    # khách lên âm
+  ]
+  df = spark.createDataFrame([ok] + bad, GPS_RAW_SCHEMA)
+  out = prepare_stream(df).collect()
+  assert len(out) == 1 and out[0]["vehicle_id"] == "V1"
