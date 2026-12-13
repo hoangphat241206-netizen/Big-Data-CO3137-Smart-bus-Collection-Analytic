@@ -169,3 +169,39 @@ def test_stop_geo_order_keeps_first_visited_duplicate_stop_id(spark):
       "route_id int, route_var_id int, stop_id int, stop_order int, stop_lat double, stop_lng double")
   out = {r["stop_id"]: (r["stop_order"], r["stop_geo_order"]) for r in add_stop_geo_order(stops, paths).collect()}
   assert out == {7: (9, 0), 8: (6, 1)}
+
+
+# ---------------- Streaming geofencing: next_stop / distance_to_next_stop ----------------
+def _geofence_fixture(spark):
+  from src.processing.streaming.spark_streaming_geofencing import enrich_geofence
+  # 3 trạm thẳng hàng theo vĩ độ, cách nhau ~1,1 km: A=10.00, B=10.01, C=10.02
+  stops = spark.createDataFrame(
+      [(1, 1, 100, 0, 10.00, 106.0), (1, 1, 200, 1, 10.01, 106.0), (1, 1, 300, 2, 10.02, 106.0)],
+      "route_id int, route_var_id int, stop_id int, stop_order int, stop_lat double, stop_lng double")
+
+  def run(lat):
+    ping = spark.createDataFrame(
+        [("V1", "T1", datetime(2026, 10, 1, 7, 0, 0), 1, 1, lat, 106.0)],
+        "vehicle_id string, trip_id string, timestamp timestamp, route_id int, "
+        "route_var_id int, latitude double, longitude double")
+    return enrich_geofence(ping, stops).collect()[0]
+  return run
+
+
+def test_geofence_after_nearest_stop_next_is_following_stop(spark):
+  run = _geofence_fixture(spark)
+  r = run(10.0108)    # đã qua B một chút, gần B nhất, đang đi tới C
+  assert r["geo_stop_id"] == 200
+  assert (r["segment_from_stop_id"], r["segment_to_stop_id"]) == (200, 300)
+  assert r["next_stop_id"] == 300
+  assert 800 < r["distance_to_next_stop_m"] < 1100      # khoảng cách tới C
+
+
+def test_geofence_before_nearest_stop_next_is_nearest_stop(spark):
+  run = _geofence_fixture(spark)
+  r = run(10.0092)    # chưa tới B, đang ở giữa A và B
+  assert r["geo_stop_id"] == 200
+  assert (r["segment_from_stop_id"], r["segment_to_stop_id"]) == (100, 200)
+  assert r["next_stop_id"] == 200                        # trạm kế tiếp là B, không phải C
+  assert r["distance_to_next_stop_m"] == pytest.approx(r["geo_dist_m"])
+  assert r["distance_to_next_stop_m"] < 150
