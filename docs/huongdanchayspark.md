@@ -4,7 +4,6 @@ Tài liệu cho teammate chạy lại phần xử lý dữ liệu Spark (Batch E
 
 **Mục lục**
 
-0. [Phần này làm gì, ai lấy gì](#0-phần-này-làm-gì-ai-lấy-gì)
 1. [Yêu cầu](#1-yêu-cầu)
 2. [Cài đặt (làm một lần)](#2-cài-đặt-làm-một-lần)
 3. [Kiểm tra cài đặt](#3-kiểm-tra-cài-đặt)
@@ -19,20 +18,7 @@ Tài liệu cho teammate chạy lại phần xử lý dữ liệu Spark (Batch E
 
 ---
 
-## 0. Phần này làm gì, ai lấy gì
 
-```
-Simulator ─► CSV lịch sử ─► [Batch ETL] ─► Silver ─► [Feature Store] ─► Gold ─► Nguyên (huấn luyện ML)
-Simulator ─► Kafka ───────► [Streaming + geofencing] ─► PostgreSQL live_bus_status ─► Minh (bản đồ)
-```
-
-| Bạn là | Bạn cần | Đọc mục |
-|---|---|---|
-| Nguyên (ML) | Hai bảng Gold: `gold_stop_passenger_features`, `gold_segment_travel_time` | 4, rồi 6.1 |
-| Minh (dashboard/backend) | Bảng `live_bus_status` trong PostgreSQL có dữ liệu thời gian thực | 5, rồi 6.2 |
-| Người muốn chạy lại toàn bộ | Tất cả | 2 → 5 |
-
-Mô tả cột của từng bảng: `docs/medallion_schema.md`. Giải thích thiết kế và số đo: `docs/sparkdistributing.md`.
 
 ## 1. Yêu cầu
 
