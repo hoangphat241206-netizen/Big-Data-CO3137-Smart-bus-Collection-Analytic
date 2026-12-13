@@ -126,9 +126,9 @@ Bài kiểm thử đơn vị `test_stop_visits_do_not_multiply_passengers` bảo
 
 ### 3.4.4. Broadcast Join với các bảng danh mục
 
-`dim_stops` có 14.060 dòng, đủ nhỏ để gửi tới mọi executor (broadcast), tránh shuffle dữ liệu GPS lớn. Có 29 trạm xuất hiện nhiều hơn một lần trong cùng một biến thể tuyến; khi đó giữ thứ tự trạm nhỏ nhất bằng `row_number()` để phép join không nhân đôi bản ghi.
+`dim_stops` sau khi khử trùng có 14.139 dòng (file gốc 14.168 dòng), đủ nhỏ để gửi tới mọi executor (broadcast), tránh shuffle dữ liệu GPS lớn. Có 29 trạm xuất hiện nhiều hơn một lần trong cùng một biến thể tuyến; khi đó giữ thứ tự trạm nhỏ nhất bằng `row_number()` để phép join không nhân đôi bản ghi.
 
-Tương tự, `dim_routes` (181 tuyến) và `dim_route_vars` (338 biến thể) được gộp thành một bảng nhỏ khóa (`route_id`, `route_var_id`) rồi broadcast để thêm thuộc tính tuyến vào cả hai bảng Gold. Khóa này duy nhất và phủ 100% biến thể xuất hiện trong `dim_stops`, nên phép join không nhân đôi hay làm mất bản ghi; trên bộ thử, tổng khách lên ở Gold khớp tổng ở `stop_visits` và không có giá trị rỗng ở các cột mới. Cột `RouteNo` được đọc dạng chuỗi để giữ số 0 đứng đầu (`01`, `03`), vì Spark tự suy kiểu sẽ đọc thành số nguyên.
+Tương tự, `dim_routes` (182 tuyến) và `dim_route_vars` (340 biến thể) được gộp thành một bảng nhỏ khóa (`route_id`, `route_var_id`) rồi broadcast để thêm thuộc tính tuyến vào cả hai bảng Gold. Khóa này duy nhất và phủ 100% biến thể xuất hiện trong `dim_stops`, nên phép join không nhân đôi hay làm mất bản ghi; trên bộ thử, tổng khách lên ở Gold khớp tổng ở `stop_visits` và không có giá trị rỗng ở các cột mới. Cột `RouteNo` được đọc dạng chuỗi để giữ số 0 đứng đầu (`01`, `03`), vì Spark tự suy kiểu sẽ đọc thành số nguyên.
 
 ## 3.5. Xử lý luồng (Structured Streaming)
 
@@ -149,7 +149,7 @@ Thời gian sự kiện là cột `timestamp` trong bản tin. Watermark [2][3] 
 
 Với mỗi bản tin GPS, hệ thống xác định xe đang ở gần trạm nào:
 
-1. **Join theo tuyến:** chỉ ghép bản tin với các trạm **cùng** (`route_id`, `route_var_id`), tức trung bình khoảng 42 trạm (14.060 trạm chia cho 338 biến thể) thay vì toàn bộ 14.060 trạm. `dim_stops` được broadcast.
+1. **Join theo tuyến:** chỉ ghép bản tin với các trạm **cùng** (`route_id`, `route_var_id`), tức trung bình khoảng 42 trạm (14.139 trạm chia cho 340 biến thể) thay vì toàn bộ 14.139 trạm. `dim_stops` được broadcast.
 2. **Khoảng cách Haversine** [5] từ bản tin tới từng trạm ứng viên:
 
    ```
@@ -158,7 +158,7 @@ Với mỗi bản tin GPS, hệ thống xác định xe đang ở gần trạm n
 
 3. **Trạm gần nhất:** chọn trạm có `d` nhỏ nhất bằng `row_number()` trên cửa sổ theo bản tin.
 4. **Cờ `geo_at_stop`:** bằng 1 khi `d < 30 m`.
-5. **Trạm kế tiếp** là trạm có thứ tự lớn hơn trạm gần nhất một đơn vị; tính `distance_to_next_stop_m`.
+5. **Trạm kế tiếp** (`next_stop_id`) là trạm có thứ tự lớn hơn trạm gần nhất một đơn vị; tính `distance_to_next_stop_m` tới trạm đó. Nếu xe còn ở trước trạm gần nhất (bước 6), trạm kế tiếp chính là trạm gần nhất và khoảng cách là `geo_dist_m`.
 6. **Đoạn tuyến:** so khoảng cách tới trạm trước và trạm sau trạm gần nhất; xe được coi là đang nằm trong đoạn (trước, gần nhất) nếu gần trạm trước hơn, ngược lại nằm trong đoạn (gần nhất, sau).
 
 Khóa duy nhất của một bản tin (`vehicle_id`, `trip_id`, `timestamp`) được dùng để ghép kết quả geofencing về bản tin gốc, vì cột sinh bằng `monotonically_increasing_id` không tất định nên gây lỗi khi tự join trong `foreachBatch`.
@@ -385,5 +385,3 @@ python -m src.benchmark.make_report
 | `RouteNo` `01` bị đọc thành số 1 khi join danh mục tuyến | Spark tự suy kiểu cột | Đọc CSV dạng chuỗi rồi ép kiểu thủ công từng cột cần số |
 
 ---
-
-
