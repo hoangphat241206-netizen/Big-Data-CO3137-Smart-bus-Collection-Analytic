@@ -1,6 +1,4 @@
-"""PySpark Batch ETL: Xử lý tệp lịch sử 5GB từ Bronze sang Silver.
-
-Dành cho: Nhật (Data Engineer 2)
+"""PySpark Batch ETL: Xử lý tệp lịch sử từ Bronze sang Silver.
 
 Input:
   - Bronze: data/history/fact_bus_gps_history.csv (mode local)

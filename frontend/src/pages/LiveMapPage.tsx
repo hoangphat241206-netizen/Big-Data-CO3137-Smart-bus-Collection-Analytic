@@ -328,7 +328,7 @@ export const LiveMapPage: React.FC<LiveMapPageProps> = ({
         >
           <BentoCardHeader
             icon={<RouteIcon className="h-4 w-4" />}
-            title="Mạng lưới 181 tuyến"
+            title={routes.length > 0 ? `Mạng lưới ${routes.length} tuyến` : 'Mạng lưới tuyến'}
             subtitle={
               selectedRouteId === null
                 ? 'Đang xem toàn thành phố TP.HCM'
@@ -361,7 +361,7 @@ export const LiveMapPage: React.FC<LiveMapPageProps> = ({
               value={routeSearch}
               onChange={(e) => setRouteSearch(e.target.value)}
               placeholder="Lọc số tuyến (01, 53, 150) hoặc tên..."
-              aria-label="Lọc danh sách 181 tuyến xe buýt"
+              aria-label={`Lọc danh sách ${routes.length || ''} tuyến xe buýt`.replace('  ', ' ')}
               className="h-10 w-full rounded-xl border border-slate-200/80 bg-[#F8FAFD] pl-10 pr-3 text-[13.5px] text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#2B6FF4] focus:bg-white focus:outline-none"
             />
           </div>

@@ -16,7 +16,8 @@ router = APIRouter(prefix="/api/routes", tags=["Routes"])
 @router.get(
     "",
     response_model=List[RouteBase],
-    summary="Lấy danh sách tất cả 181 tuyến xe buýt TP.HCM",
+    # [CODE CŨ] summary="Lấy danh sách tất cả 181 tuyến xe buýt TP.HCM",
+    summary="Lấy danh sách tất cả các tuyến xe buýt TP.HCM",
 )
 def get_routes(
     search: Optional[str] = Query(

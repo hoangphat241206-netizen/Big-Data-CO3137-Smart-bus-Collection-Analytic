@@ -14,6 +14,7 @@ import type { DataConnectionMode } from '../services/api';
 interface SidebarProps {
   activePage: NavPage;
   onSelectPage: (page: NavPage) => void;
+  routeCount: number;
   liveCount: number;
   congestedCount: number;
   connectionMode: DataConnectionMode;
@@ -36,6 +37,7 @@ const NAV_ITEMS: {
 export const Sidebar: React.FC<SidebarProps> = ({
   activePage,
   onSelectPage,
+  routeCount,
   liveCount,
   congestedCount,
   connectionMode,
@@ -143,7 +145,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <p className="mt-1.5 text-[12px] leading-relaxed text-[#64748B]">
             {connectionMode === 'live-api'
               ? 'Đang kết nối PostgreSQL, Kafka Streaming & LightGBM API.'
-              : 'Dữ liệu chuẩn 181 tuyến TP.HCM & mô phỏng trực tiếp theo dim_paths.'}
+              : routeCount > 0
+                ? `Dữ liệu chuẩn ${routeCount} tuyến TP.HCM & mô phỏng trực tiếp theo dim_paths.`
+                : 'Dữ liệu chuẩn mạng lưới xe buýt TP.HCM & mô phỏng trực tiếp theo dim_paths.'}
           </p>
         </div>
 

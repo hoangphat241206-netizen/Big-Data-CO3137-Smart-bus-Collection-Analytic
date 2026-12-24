@@ -176,11 +176,18 @@ def get_passengers_by_hour(db: Session = Depends(get_db)):
   stop_stats = db.execute(text("""
       SELECT
           COUNT(*) AS total_rows,
-          COUNT(*) FILTER (WHERE stop_type IN ('Bến xe', 'Nhà chờ')) AS hub_rows
+          COUNT(*) FILTER (WHERE stop_type IN ('Bến xe', 'Nhà chờ')) AS hub_rows,
+          (SELECT COUNT(*) FROM dim_route_vars) AS total_vars
       FROM dim_stops;
   """)).fetchone()
+  """
+  [CODE CŨ]
   total_rows = int(stop_stats[0] or 14060)
   hub_rows = int(stop_stats[1] or 4069)
+  """
+  total_rows = int(stop_stats[0] or 14168)
+  hub_rows = int(stop_stats[1] or 4069)
+  total_vars = int(stop_stats[2] or 340)
   normal_rows = max(0, total_rows - hub_rows)
 
   # Khung giờ hoạt động simulator: 05:00 - 22:00 (đỉnh 07:00-08:30 và 16:30-18:30)
@@ -210,8 +217,13 @@ def get_passengers_by_hour(db: Session = Depends(get_db)):
     avg_boarding_rush = 10.0
     avg_boarding_off = (hub_rows * 10.0 + normal_rows * 2.0) / max(1, total_rows)
     avg_b_visit = rush_share * avg_boarding_rush + (1.0 - rush_share) * avg_boarding_off
+    """
+    [CODE CŨ]
     # Quy đổi theo mật độ lượt ghé mỗi giờ (ước tính 338 biến thể x tần suất giờ)
     visits_per_hour = 338 * 18.0 * w
+    """
+    # Quy đổi theo mật độ lượt ghé mỗi giờ dựa trên số biến thể thực tế
+    visits_per_hour = total_vars * 18.0 * w
     boarding = round(visits_per_hour * avg_b_visit, 1)
     alighting = round(boarding * (0.91 if h < 12 else 0.96), 1)
     avg_load = round(min(74.0, (38.0 if is_rush else 21.0) * (0.75 + 0.35 * w)), 1)
