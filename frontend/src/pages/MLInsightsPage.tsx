@@ -494,8 +494,14 @@ export const MLInsightsPage: React.FC<MLInsightsPageProps> = ({ metrics }) => {
               </tbody>
             </table>
             <div className="mt-3 rounded-2xl bg-[#F4F7FC] p-3 text-[12px] leading-relaxed text-[#475569]">
-              Tuyến nội thành đạt <strong className="text-[#0F172A]">MAE 11–25s</strong> (dưới chuẩn 120s).
-              Các tuyến liên tỉnh dài &gt; 40 km (vd Sân bay – Vũng Tàu) ít dữ liệu nên MAE cao nhưng trung vị vẫn dưới 1,2 phút.
+              Tuyến nội thành đạt{' '}
+              <strong className="text-[#0F172A]">
+                MAE {inference_eval.urban_le_40km['1']?.MAE_s.toFixed(0) ?? '--'}–{inference_eval.urban_le_40km['20']?.MAE_s.toFixed(0) ?? '--'}s
+              </strong>{' '}
+              (dưới chuẩn 120s tới 20 trạm, trung vị{' '}
+              {inference_eval.urban_le_40km['1']?.median_abs_err_s?.toFixed(0) ?? '--'}–{inference_eval.urban_le_40km['30']?.median_abs_err_s?.toFixed(0) ?? '--'}s tới 30 trạm).
+              Các tuyến liên tỉnh dài &gt; 40 km ít dữ liệu nên MAE cao nhưng trung vị vẫn chỉ{' '}
+              {inference_eval.long_gt_40km['1']?.median_abs_err_s?.toFixed(0) ?? '--'}–{inference_eval.long_gt_40km['30']?.median_abs_err_s?.toFixed(0) ?? '--'}s.
             </div>
           </div>
         </div>

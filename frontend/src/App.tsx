@@ -111,6 +111,7 @@ export const App: React.FC = () => {
           setActivePage(p);
           if (p !== 'map') setMapStatusIntent('ALL');
         }}
+        routeCount={routes.length}
         liveCount={liveBuses.length}
         congestedCount={congestedCount}
         connectionMode={connectionMode}
